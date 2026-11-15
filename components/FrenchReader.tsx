@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ChevronDown, Eraser } from "lucide-react";
+import { AccessSettings } from "@/components/AccessSettings";
+import { useAccessToken } from "@/components/useAccessToken";
 import { PlayAudioButton } from "@/components/PlayAudioButton";
 import { SpeechSpeedControl } from "@/components/SpeechSpeedControl";
 import { Button } from "@/components/ui/Button";
@@ -57,6 +59,10 @@ export const FrenchReader = () => {
   const [readings, setReadings] = useState<Reading[]>([]);
   const readingsRef = useRef<Reading[]>([]);
   const [storageError, setStorageError] = useState(false);
+  const access = useAccessToken(() => {
+    setStatusMessage("");
+    setCacheStatus(null);
+  });
 
   useEffect(() => {
     try {
@@ -121,6 +127,7 @@ export const FrenchReader = () => {
           </div>
         </div>
       </header>
+      <AccessSettings access={access} />
       <section className="mt-3">
         <div className="grid gap-2">
           <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
@@ -155,7 +162,10 @@ export const FrenchReader = () => {
         </div>
 
         <PlayAudioButton
-          key={`${selectedVoiceId}:${text}`}
+          key={`${selectedVoiceId}:${text}:${access.revision}`}
+          accessToken={access.token}
+          disabled={!access.allowed}
+          onAccessError={access.onAccessError}
           text={text}
           voiceId={selectedVoice?.id ?? null}
           voiceName={selectedVoice?.name ?? null}

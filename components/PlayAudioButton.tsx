@@ -5,6 +5,8 @@ import { AudioLinesIcon } from "@/components/AudioLinesIcon";
 import { useSpeechPlayback } from "@/components/useSpeechPlayback";
 
 type PlayAudioButtonProps = {
+  accessToken: string;
+  onAccessError: (status: number) => void;
   onPlaybackStart?: (text: string) => void;
   text: string;
   voiceId: string | null;
@@ -19,6 +21,8 @@ type PlayAudioButtonProps = {
 };
 
 export const PlayAudioButton = ({
+  accessToken,
+  onAccessError,
   text,
   voiceId,
   voiceName,
@@ -29,6 +33,8 @@ export const PlayAudioButton = ({
   onPlaybackStart,
 }: PlayAudioButtonProps) => {
   const { state, play, stop } = useSpeechPlayback({
+    accessToken,
+    onAccessError,
     speed,
     onStatusChange,
     onCacheStatusChange,

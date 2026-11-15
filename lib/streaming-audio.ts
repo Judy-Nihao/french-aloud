@@ -1,3 +1,4 @@
+import { AccessRequestError, accessError } from "./access-client";
 import { consumeSpeechEvents } from "./speech-events";
 
 function waitForEvent(target: EventTarget, name: string, signal: AbortSignal) {
@@ -63,15 +64,26 @@ export class StreamingAudioPlayer {
   async play(
     payload: { text: string; voiceId?: string; voice?: "female" | "male" },
     onCache: (value: "hit" | "miss" | null) => void,
+    accessToken: string,
   ) {
+    if (!accessToken.trim())
+      throw new AccessRequestError(401, accessError(401));
     const signal = this.controller.signal;
     const response = await fetch("/api/tts", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
       body: JSON.stringify(payload),
       signal,
     });
     if (!response.ok) {
+      if (response.status === 401 || response.status === 503)
+        throw new AccessRequestError(
+          response.status,
+          accessError(response.status),
+        );
       const data = await response.json().catch(() => null);
       throw new Error(data?.error ?? "Unable to generate speech.");
     }

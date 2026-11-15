@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AccessRequestError } from "@/lib/access-client";
 import { StreamingAudioPlayer } from "@/lib/streaming-audio";
 
 let activePlayer: { player: StreamingAudioPlayer; stop: () => void } | null =
   null;
 
 type Options = {
+  accessToken: string;
+  onAccessError: (status: number) => void;
   onPlaybackStart?: (text: string) => void;
   speed?: number;
   onStatusChange?: (
@@ -16,24 +19,28 @@ type Options = {
   onCacheStatusChange?: (status: "hit" | "miss" | null) => void;
 };
 
-export function useSpeechPlayback({
+export const useSpeechPlayback = ({
+  accessToken,
+  onAccessError,
   speed = 1,
   onStatusChange,
   onCacheStatusChange,
   onPlaybackStart,
-}: Options) {
+}: Options) => {
   const playerRef = useRef<StreamingAudioPlayer | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const callbacks = useRef({
     onStatusChange,
     onCacheStatusChange,
     onPlaybackStart,
+    onAccessError,
   });
   useEffect(() => {
     callbacks.current = {
       onStatusChange,
       onCacheStatusChange,
       onPlaybackStart,
+      onAccessError,
     };
   });
   useEffect(() => {
@@ -72,16 +79,25 @@ export function useSpeechPlayback({
     setState("loading");
     callbacks.current.onStatusChange?.("loading", `Preparing ${name}...`);
     try {
-      await player.play(payload, (cache) => {
-        if (playerRef.current === player)
-          callbacks.current.onCacheStatusChange?.(cache);
-      });
+      await player.play(
+        payload,
+        (cache) => {
+          if (playerRef.current === player)
+            callbacks.current.onCacheStatusChange?.(cache);
+        },
+        accessToken,
+      );
       if (playerRef.current !== player) return;
       setState("idle");
       callbacks.current.onStatusChange?.("success", "");
     } catch (error) {
       if (playerRef.current !== player) return;
       player.stop();
+      if (
+        error instanceof AccessRequestError &&
+        (error.status === 401 || error.status === 503)
+      )
+        callbacks.current.onAccessError(error.status);
       setState("idle");
       callbacks.current.onCacheStatusChange?.(null);
       callbacks.current.onStatusChange?.(
@@ -94,4 +110,4 @@ export function useSpeechPlayback({
     }
   };
   return { state, play, stop };
-}
+};

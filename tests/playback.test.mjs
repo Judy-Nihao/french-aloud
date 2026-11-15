@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import ts from "typescript";
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "french-player-"));
-for (const name of ["speech-events", "streaming-audio"]) {
+for (const name of ["speech-events", "access-client", "streaming-audio"]) {
   const source = fs.readFileSync(
     new URL(`../lib/${name}.ts`, import.meta.url),
     "utf8",
@@ -127,7 +127,11 @@ test("starts before generation completes; speed changes preserve pitch without f
   setup();
   let playing = 0;
   const player = new StreamingAudioPlayer(0.8, () => playing++);
-  const result = player.play({ text: "Bonjour.", voiceId: "voice" }, () => {});
+  const result = player.play(
+    { text: "Bonjour.", voiceId: "voice" },
+    () => {},
+    "browser-test-token",
+  );
   await tick();
   send({ audio: btoa("one") });
   await tick();
@@ -139,6 +143,7 @@ test("starts before generation completes; speed changes preserve pitch without f
   assert.equal(audio.playbackRate, 0.7);
   assert.equal(audio.preservesPitch, true);
   assert.equal(fetches, 1);
+  assert.equal(request.headers.Authorization, "Bearer browser-test-token");
   assert.deepEqual(JSON.parse(request.body), {
     text: "Bonjour.",
     voiceId: "voice",
@@ -160,7 +165,11 @@ test("starts before generation completes; speed changes preserve pitch without f
 test("stop aborts pending generation and releases media", async () => {
   setup();
   const player = new StreamingAudioPlayer(1, () => {});
-  const result = player.play({ text: "Bonjour.", voiceId: "voice" }, () => {});
+  const result = player.play(
+    { text: "Bonjour.", voiceId: "voice" },
+    () => {},
+    "browser-test-token",
+  );
   await tick();
   player.stop();
   await assert.rejects(result, { name: "AbortError" });
@@ -172,7 +181,11 @@ test("fallback waits for the whole MP3 and retains adjustable playback speed", a
   setup(false);
   let playing = 0;
   const player = new StreamingAudioPlayer(1, () => playing++);
-  const result = player.play({ text: "Bonjour.", voiceId: "voice" }, () => {});
+  const result = player.play(
+    { text: "Bonjour.", voiceId: "voice" },
+    () => {},
+    "browser-test-token",
+  );
   await tick();
   send({ audio: btoa("mp3") });
   await tick();
@@ -189,7 +202,11 @@ test("fallback waits for the whole MP3 and retains adjustable playback speed", a
 test("late provider failure stops already playing audio", async () => {
   setup();
   const player = new StreamingAudioPlayer(1, () => {});
-  const result = player.play({ text: "Bonjour.", voiceId: "voice" }, () => {});
+  const result = player.play(
+    { text: "Bonjour.", voiceId: "voice" },
+    () => {},
+    "browser-test-token",
+  );
   await tick();
   send({ audio: btoa("one") });
   await tick();
@@ -198,4 +215,25 @@ test("late provider failure stops already playing audio", async () => {
   await assert.rejects(result, /Unavailable/);
   assert.equal(audio.paused, true);
   assert.equal(request.signal.aborted, true);
+});
+
+test("missing token never sends a speech request", async () => {
+  setup();
+  const player = new StreamingAudioPlayer(1, () => {});
+  await assert.rejects(
+    player.play({ text: "Bonjour" }, () => {}, ""),
+    { status: 401 },
+  );
+  assert.equal(fetches, 0);
+});
+test("401 and 503 remain distinguishable to the settings UI", async () => {
+  for (const status of [401, 503]) {
+    setup();
+    globalThis.fetch = async () => new Response("{}", { status });
+    const player = new StreamingAudioPlayer(1, () => {});
+    await assert.rejects(
+      player.play({ text: "Bonjour" }, () => {}, "old-token"),
+      { status },
+    );
+  }
 });
