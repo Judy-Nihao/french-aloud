@@ -107,7 +107,9 @@ export const FrenchReader = () => {
             French Aloud
           </h1>
           <div className="absolute -top-11 right-[-0.5px] left-0 flex translate-y-[-0.5px] items-center justify-end gap-1 md:gap-3">
-            <Button
+            <button
+              type="button"
+              className="group inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-secondary transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none active:text-ink motion-reduce:transition-none"
               aria-label={access.open ? "Back to reading" : "Settings"}
               aria-expanded={access.open}
               aria-controls="access-settings-panel"
@@ -118,15 +120,17 @@ export const FrenchReader = () => {
               ) : (
                 <Settings className="h-4 w-4" aria-hidden="true" />
               )}
-              {access.open ? (
-                <>
-                  <span className="md:hidden">Back</span>
-                  <span className="hidden md:inline">Back to reading</span>
-                </>
-              ) : (
-                "Settings"
-              )}
-            </Button>
+              <span className="inline-block transition-transform duration-150 motion-safe:group-hover:scale-105 motion-reduce:transition-none">
+                {access.open ? (
+                  <>
+                    <span className="md:hidden">Back</span>
+                    <span className="hidden md:inline">Back to reading</span>
+                  </>
+                ) : (
+                  "Settings"
+                )}
+              </span>
+            </button>
             <RecentReadings
               readings={readings}
               storageError={storageError}
