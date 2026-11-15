@@ -1,10 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
+import { authorizeAccess } from "@/lib/access-token";
+import { NextRequest } from "next/server";
 import { isAllowedVoiceId } from "@/lib/elevenlabs-voices";
 import {
   createSpeechStream,
   speechModel,
   voiceSettings,
 } from "@/lib/elevenlabs-stream";
+
+const jsonError = (body: { error: string }, init: ResponseInit) =>
+  Response.json(body, { ...init, headers: { "Cache-Control": "no-store" } });
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -16,17 +20,16 @@ const maxEntryBytes = 2 * 1024 * 1024;
 let cacheBytes = 0;
 
 export const POST = async (req: NextRequest) => {
+  const denied = authorizeAccess(req);
+  if (denied) return denied;
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+    return jsonError({ error: "Invalid JSON body." }, { status: 400 });
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return NextResponse.json(
-      { error: "Invalid request body." },
-      { status: 400 },
-    );
+    return jsonError({ error: "Invalid request body." }, { status: 400 });
   }
   const {
     text,
@@ -38,13 +41,10 @@ export const POST = async (req: NextRequest) => {
     voice?: unknown;
   };
   if (typeof text !== "string" || !text.trim()) {
-    return NextResponse.json(
-      { error: "Enter French text first." },
-      { status: 400 },
-    );
+    return jsonError({ error: "Enter French text first." }, { status: 400 });
   }
   if (text.trim().length > 5_000) {
-    return NextResponse.json(
+    return jsonError(
       { error: "Please use 5,000 characters or fewer." },
       { status: 400 },
     );
@@ -53,17 +53,14 @@ export const POST = async (req: NextRequest) => {
     requestedVoiceId !== undefined &&
     (typeof requestedVoiceId !== "string" || !requestedVoiceId.trim())
   ) {
-    return NextResponse.json({ error: "Invalid voice ID." }, { status: 400 });
+    return jsonError({ error: "Invalid voice ID." }, { status: 400 });
   }
   if (
     requestedVoiceId === undefined &&
     voice !== "female" &&
     voice !== "male"
   ) {
-    return NextResponse.json(
-      { error: "Choose a valid voice." },
-      { status: 400 },
-    );
+    return jsonError({ error: "Choose a valid voice." }, { status: 400 });
   }
   const voiceId =
     typeof requestedVoiceId === "string"
@@ -74,13 +71,13 @@ export const POST = async (req: NextRequest) => {
           process.env.ELEVENLABS_VOICE_ID);
   const apiKey = process.env.ELEVENLABS_API_KEY;
   if (!apiKey || !voiceId) {
-    return NextResponse.json(
+    return jsonError(
       { error: "Speech generation is not configured." },
       { status: 503 },
     );
   }
   if (!isAllowedVoiceId(voiceId)) {
-    return NextResponse.json(
+    return jsonError(
       { error: "This voice is not available." },
       { status: 400 },
     );

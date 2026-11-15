@@ -1,3 +1,4 @@
+import { loadTs } from "./load-ts.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,6 +22,7 @@ let calls = 0,
   provider;
 const exports = {};
 new Function("require", "exports", code)((name) => {
+  if (name === "@/lib/access-token") return loadTs("../lib/access-token.ts");
   if (name === "@/lib/elevenlabs-voices")
     return { isAllowedVoiceId: (id) => id === "allowed" };
   if (name === "@/lib/elevenlabs-stream")
@@ -38,16 +40,23 @@ new Function("require", "exports", code)((name) => {
     };
   return require(name);
 }, exports);
+const originalAccess = process.env.APP_ACCESS_TOKEN;
+process.env.APP_ACCESS_TOKEN = "test-access-token";
 const original = process.env.ELEVENLABS_API_KEY;
 process.env.ELEVENLABS_API_KEY = "test-only-key";
 test.after(() => {
+  if (originalAccess === undefined) delete process.env.APP_ACCESS_TOKEN;
+  else process.env.APP_ACCESS_TOKEN = originalAccess;
   if (original === undefined) delete process.env.ELEVENLABS_API_KEY;
   else process.env.ELEVENLABS_API_KEY = original;
 });
-const request = (body, signal) =>
+const request = (body, signal, token = "test-access-token") =>
   new Request("http://localhost/api/tts", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify(body),
     signal,
   });
@@ -113,4 +122,39 @@ test("aborted requests are not cached even if a final frame races with abort", a
   provider.enqueue(packet({ error: "Unavailable" }));
   provider.close();
   await readingRetry;
+});
+
+test("auth runs before body parsing, provider and even a completed cache hit", async () => {
+  const before = calls;
+  for (const token of [null, "wrong", "test-access-token-longer"]) {
+    const response = await exports.POST(
+      request({ text: "Bonjour", voiceId: "allowed" }, undefined, token),
+    );
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("X-TTS-Cache"), null);
+  }
+  const invalid = new Request("http://localhost/api/tts", {
+    method: "POST",
+    body: "not json",
+  });
+  assert.equal((await exports.POST(invalid)).status, 401);
+  process.env.APP_ACCESS_TOKEN = "rotated-test-token";
+  assert.equal(
+    (await exports.POST(request({ text: "Bonjour", voiceId: "allowed" })))
+      .status,
+    401,
+  );
+  for (const value of ["", "   "]) {
+    process.env.APP_ACCESS_TOKEN = value;
+    assert.equal(
+      (await exports.POST(request({ text: "Bonjour", voiceId: "allowed" })))
+        .status,
+      503,
+    );
+  }
+  delete process.env.APP_ACCESS_TOKEN;
+  assert.equal((await exports.POST(request({}))).status, 503);
+  process.env.APP_ACCESS_TOKEN = "test-access-token";
+  assert.equal(calls, before);
 });
