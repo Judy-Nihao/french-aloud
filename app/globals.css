@@ -20,6 +20,8 @@
   --color-body: oklch(0.37 0.004 270);
   --color-strong: oklch(0.245 0.003 270);
   --color-ink: oklch(0.245 0.003 270);
+  --color-success: oklch(0.53 0.13 150);
+  --color-error: oklch(0.52 0.19 25);
   --color-primary-hover: oklch(0.34 0.006 270);
   --color-control-surface: oklch(0.97 0.004 285);
   --color-control-hover: var(--color-canvas);

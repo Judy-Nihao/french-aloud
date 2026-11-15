@@ -13,6 +13,7 @@ export const useAccessToken = (onTokenChange: () => void) => {
   const [draft, setDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  const [rejectedToken, setRejectedToken] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -36,7 +37,10 @@ export const useAccessToken = (onTokenChange: () => void) => {
   }, []);
 
   const onAccessError = (status: number) => {
-    if (status === 401) setBlocked(true);
+    if (status === 401) {
+      setBlocked(true);
+      setRejectedToken(token);
+    }
     setOpen(true);
     setMessage(accessError(status));
   };
@@ -48,6 +52,7 @@ export const useAccessToken = (onTokenChange: () => void) => {
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
+    setRejectedToken(null);
     setMessage("");
     try {
       await testAccessToken(candidate, controller.signal);
@@ -69,12 +74,10 @@ export const useAccessToken = (onTokenChange: () => void) => {
       setBlocked(false);
     } catch (error) {
       if (controller.signal.aborted) return;
-      if (
-        error instanceof AccessRequestError &&
-        error.status === 401 &&
-        candidate === token
-      )
-        setBlocked(true);
+      if (error instanceof AccessRequestError && error.status === 401) {
+        setRejectedToken(candidate);
+        if (candidate === token) setBlocked(true);
+      }
       setMessage(
         error instanceof Error && !(error instanceof TypeError)
           ? error.message
@@ -96,6 +99,7 @@ export const useAccessToken = (onTokenChange: () => void) => {
     setToken("");
     setDraft("");
     setBlocked(false);
+    setRejectedToken(null);
     setRevision((value) => value + 1);
     setOpen(true);
     try {
@@ -108,17 +112,32 @@ export const useAccessToken = (onTokenChange: () => void) => {
     }
   };
 
+  const allowed = loaded && Boolean(token) && !blocked;
+  const candidate = draft.trim();
+  const tokenStatus =
+    !loaded || busy || !candidate
+      ? "empty"
+      : candidate === rejectedToken
+        ? "invalid"
+        : allowed && candidate === token
+          ? "ready"
+          : "empty";
+
   return {
+    tokenStatus,
     token,
     draft,
-    setDraft,
+    setDraft: (value: string) => {
+      setDraft(value);
+      setMessage("");
+    },
     loaded,
     open,
     setOpen,
     busy,
     message,
     revision,
-    allowed: loaded && Boolean(token) && !blocked,
+    allowed,
     testAndSave,
     clear,
     onAccessError,
