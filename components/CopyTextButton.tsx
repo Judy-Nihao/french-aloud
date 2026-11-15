@@ -15,7 +15,7 @@ export function CopyTextButton({ text }: { text: string }) {
   );
   return (
     <Button
-      variant="secondary"
+      variant="quiet"
       disabled={!text.trim()}
       onClick={async () => {
         if (timer.current) clearTimeout(timer.current);

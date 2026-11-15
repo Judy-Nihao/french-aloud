@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { ChevronDown, Eraser } from "lucide-react";
+import { ArrowLeft, ChevronDown, Eraser, Settings } from "lucide-react";
 import { AccessSettings } from "@/components/AccessSettings";
 import { useAccessToken } from "@/components/useAccessToken";
 import { PlayAudioButton } from "@/components/PlayAudioButton";
@@ -106,7 +106,27 @@ export const FrenchReader = () => {
             </svg>
             French Aloud
           </h1>
-          <div className="absolute -top-11 right-[-0.5px] translate-y-[-0.5px]">
+          <div className="absolute -top-11 right-[-0.5px] left-0 flex translate-y-[-0.5px] items-center justify-end gap-1 md:gap-3">
+            <Button
+              aria-label={access.open ? "Back to reading" : "Settings"}
+              aria-expanded={access.open}
+              aria-controls="access-settings-panel"
+              onClick={() => access.setOpen(!access.open)}
+            >
+              {access.open ? (
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Settings className="h-4 w-4" aria-hidden="true" />
+              )}
+              {access.open ? (
+                <>
+                  <span className="md:hidden">Back</span>
+                  <span className="hidden md:inline">Back to reading</span>
+                </>
+              ) : (
+                "Settings"
+              )}
+            </Button>
             <RecentReadings
               readings={readings}
               storageError={storageError}
@@ -119,6 +139,7 @@ export const FrenchReader = () => {
                 )
               }
               onRestore={(savedText) => {
+                access.setOpen(false);
                 setText(savedText);
                 setStatusMessage("");
                 setCacheStatus(null);
@@ -128,9 +149,28 @@ export const FrenchReader = () => {
         </div>
       </header>
       <AccessSettings access={access} />
-      <section className="mt-3">
-        <div className="grid gap-2">
-          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+      <section
+        id="reading-panel"
+        aria-label="Reading"
+        hidden={access.open}
+        className="mt-5"
+      >
+        <div className="rounded-control border border-border bg-surface shadow-control focus-within:border-muted focus-within:ring-4 focus-within:ring-soft">
+          <textarea
+            ref={editorRef}
+            aria-label="French text"
+            id="french-text"
+            className="block field-sizing-content min-h-32 w-full resize-y overflow-y-auto rounded-t-control bg-transparent px-4 pt-4 pb-2 leading-8 text-ink outline-none placeholder:text-placeholder md:text-lg"
+            placeholder="Type or paste a French phrase…"
+            rows={4}
+            value={text}
+            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+              setText(event.target.value);
+              setStatusMessage("");
+              setCacheStatus(null);
+            }}
+          />
+          <div className="flex flex-wrap items-center justify-end gap-1 px-2 pb-2">
             <CopyTextButton key={text} text={text} />
             <Button
               disabled={!text}
@@ -145,24 +185,15 @@ export const FrenchReader = () => {
               Clear
             </Button>
           </div>
-          <textarea
-            ref={editorRef}
-            aria-label="French text"
-            id="french-text"
-            className="field-sizing-content min-h-32 w-full resize-y overflow-y-auto rounded-control border border-border bg-surface px-4 py-4 leading-8 text-ink shadow-control outline-none placeholder:text-placeholder focus:border-muted focus:ring-4 focus:ring-soft md:text-lg"
-            placeholder="Type or paste a French phrase…"
-            rows={4}
-            value={text}
-            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-              setText(event.target.value);
-              setStatusMessage("");
-              setCacheStatus(null);
-            }}
-          />
         </div>
+        {access.loaded && !access.allowed ? (
+          <p className="mt-3 text-sm text-secondary">
+            Add an access token in Settings to read aloud.
+          </p>
+        ) : null}
 
         <PlayAudioButton
-          key={`${selectedVoiceId}:${text}:${access.revision}`}
+          key={`${selectedVoiceId}:${text}:${access.revision}:${access.open}`}
           accessToken={access.token}
           disabled={!access.allowed}
           onAccessError={access.onAccessError}
