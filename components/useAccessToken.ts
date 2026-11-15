@@ -29,9 +29,7 @@ export const useAccessToken = (onTokenChange: () => void) => {
       setOpen(!saved);
     } catch {
       setOpen(true);
-      setMessage(
-        "Browser storage is unavailable. Test a token to use it for this page only.",
-      );
+      setMessage("Storage unavailable. Use a token for this visit.");
     }
     setLoaded(true);
     return () => pending.current?.abort();
@@ -43,8 +41,8 @@ export const useAccessToken = (onTokenChange: () => void) => {
     setMessage(accessError(status));
   };
 
-  const test = async (save: boolean) => {
-    const candidate = (save ? draft : token).trim();
+  const testAndSave = async () => {
+    const candidate = draft.trim();
     if (!candidate) return;
     pending.current?.abort();
     const controller = new AbortController();
@@ -54,26 +52,20 @@ export const useAccessToken = (onTokenChange: () => void) => {
     try {
       await testAccessToken(candidate, controller.signal);
       if (controller.signal.aborted) return;
-      if (save) {
-        // Failed validation never reaches storage or replaces the active token.
-        let saved = true;
-        try {
-          localStorage.setItem(ACCESS_TOKEN_KEY, candidate);
-        } catch {
-          saved = false;
-        }
-        onTokenChange();
-        setToken(candidate);
-        setDraft(candidate);
-        setRevision((value) => value + 1);
-        setMessage(
-          saved
-            ? "Connection successful. Access token saved in this browser."
-            : "Connection successful, but the token could not be saved. It works for this page only; enter it again after reloading.",
-        );
-      } else {
-        setMessage("Connection successful. No speech was generated.");
+      // Failed validation never reaches storage or replaces the active token.
+      let saved = true;
+      try {
+        localStorage.setItem(ACCESS_TOKEN_KEY, candidate);
+      } catch {
+        saved = false;
       }
+      onTokenChange();
+      setToken(candidate);
+      setDraft(candidate);
+      setRevision((value) => value + 1);
+      setMessage(
+        saved ? "Saved." : "Storage unavailable. Token works until you reload.",
+      );
       setBlocked(false);
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -108,12 +100,10 @@ export const useAccessToken = (onTokenChange: () => void) => {
     setOpen(true);
     try {
       localStorage.removeItem(ACCESS_TOKEN_KEY);
-      setMessage(
-        "Saved token cleared. Enter an access token to use the service.",
-      );
+      setMessage("Cleared.");
     } catch {
       setMessage(
-        "Access stopped for this page, but the saved token could not be removed. Clear this site's data in your browser settings before reloading.",
+        "Access stopped. Clear this site's data in browser settings to remove the saved token.",
       );
     }
   };
@@ -129,7 +119,7 @@ export const useAccessToken = (onTokenChange: () => void) => {
     message,
     revision,
     allowed: loaded && Boolean(token) && !blocked,
-    test,
+    testAndSave,
     clear,
     onAccessError,
   };

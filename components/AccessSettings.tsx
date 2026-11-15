@@ -26,7 +26,7 @@ export const AccessSettings = ({ access }: Props) => (
       className="mt-6 grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
-        void access.test(true);
+        void access.testAndSave();
       }}
     >
       <label htmlFor="access-token" className="text-sm font-medium text-ink">
@@ -48,9 +48,7 @@ export const AccessSettings = ({ access }: Props) => (
         id="access-storage-note"
         className="max-w-prose text-sm text-secondary"
       >
-        Saved only for this site in this browser. Use your access token, not an
-        ElevenLabs API key. Other devices or clearing site data require entering
-        it again.
+        Saved in this browser for this site.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -60,20 +58,10 @@ export const AccessSettings = ({ access }: Props) => (
         >
           {access.busy ? "Testing…" : "Test & save"}
         </Button>
-        <Button
-          disabled={!access.loaded || access.busy || !access.token}
-          onClick={() => void access.test(false)}
-        >
-          Test connection
-        </Button>
         <Button disabled={!access.loaded} onClick={access.clear}>
           Clear saved token
         </Button>
       </div>
-      <p className="text-sm text-secondary">
-        Testing checks access without generating speech. Clearing this browser
-        does not revoke access on other devices.
-      </p>
     </form>
     <div role="status" className="text-sm text-secondary">
       {access.message ? <p className="mt-4">{access.message}</p> : null}
