@@ -1,9 +1,15 @@
 # French Aloud
 
+一個簡單的法文朗讀工具。輸入法文、選擇聲音，就能開始聆聽。
+
 A simple tool for listening to French with natural-sounding voices, powered by
 ElevenLabs. Type or paste French text, choose a voice, and listen.
 
 Try the live demo: https://french-aloud.judychen.dev
+
+<img width="1712" height="954" alt="image" src="https://github.com/user-attachments/assets/d89769d3-f49a-4995-8fc1-2872afdd423b" />
+
+<img width="1782" height="935" alt="image" src="https://github.com/user-attachments/assets/794c0e4f-3cdb-4f8e-8c51-3a7221a92186" />
 
 ## Features
 
@@ -12,7 +18,8 @@ Try the live demo: https://french-aloud.judychen.dev
 - **Playback controls** to stop audio or cancel generation.
 - **Recent readings** saved in your browser for quickly revisiting texts.
 - **One-click copying** of your French text.
-- **Access token gate** with a token saved in this browser after validation.
+- **Access token gate** rejects requests without a valid shared token, without requiring user accounts.
+- **Backend usage cap** limits total service consumption.
 - **Responsive layout** for mobile and desktop.
 
 ## Built with
