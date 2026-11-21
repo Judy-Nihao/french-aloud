@@ -36,3 +36,6 @@ natural-sounding audio with a choice of six voices.
 See [development conventions](docs/development.md) and
 [access token setup and verification](docs/access-token.md) for local configuration,
 Vercel environment variables, browser settings, and verification limits.
+
+See [speech status toast behavior and verification](docs/status-toast.md) for
+preparing, cancellation, and playback error feedback.

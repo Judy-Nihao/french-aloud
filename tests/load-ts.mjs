@@ -9,6 +9,7 @@ export const loadTs = (relativePath, mocks = {}) => {
     {
       compilerOptions: {
         module: ts.ModuleKind.CommonJS,
+        jsx: ts.JsxEmit.ReactJSX,
         target: ts.ScriptTarget.ES2022,
       },
     },

@@ -1,5 +1,7 @@
 "use client";
 
+import type { StatusToastState } from "@/components/StatusToast";
+
 import { Volume2, X } from "lucide-react";
 import { AudioLinesIcon } from "@/components/AudioLinesIcon";
 import { useSpeechPlayback } from "@/components/useSpeechPlayback";
@@ -13,10 +15,7 @@ type PlayAudioButtonProps = {
   voiceName: string | null;
   speed: number;
   disabled?: boolean;
-  onStatusChange?: (
-    state: "loading" | "success" | "error",
-    message: string,
-  ) => void;
+  onStatusChange?: (state: StatusToastState, message: string) => void;
   onCacheStatusChange?: (status: "hit" | "miss" | null) => void;
 };
 

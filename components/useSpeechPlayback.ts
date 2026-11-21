@@ -1,5 +1,7 @@
 "use client";
 
+import type { StatusToastState } from "@/components/StatusToast";
+
 import { useEffect, useRef, useState } from "react";
 import { AccessRequestError } from "@/lib/access-client";
 import { StreamingAudioPlayer } from "@/lib/streaming-audio";
@@ -12,10 +14,7 @@ type Options = {
   onAccessError: (status: number) => void;
   onPlaybackStart?: (text: string) => void;
   speed?: number;
-  onStatusChange?: (
-    state: "loading" | "success" | "error",
-    message: string,
-  ) => void;
+  onStatusChange?: (state: StatusToastState, message: string) => void;
   onCacheStatusChange?: (status: "hit" | "miss" | null) => void;
 };
 
@@ -49,16 +48,18 @@ export const useSpeechPlayback = ({
   useEffect(
     () => () => {
       if (activePlayer?.player === playerRef.current) activePlayer = null;
-      playerRef.current?.stop();
+      const player = playerRef.current;
       playerRef.current = null;
+      player?.stop();
     },
     [],
   );
 
   const stop = () => {
     if (activePlayer?.player === playerRef.current) activePlayer = null;
-    playerRef.current?.stop();
+    const player = playerRef.current;
     playerRef.current = null;
+    player?.stop();
     setState("idle");
     callbacks.current.onStatusChange?.("success", "");
   };

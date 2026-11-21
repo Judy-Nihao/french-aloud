@@ -22,6 +22,8 @@
   --color-ink: oklch(0.245 0.003 270);
   --color-success: oklch(0.53 0.13 150);
   --color-error: oklch(0.52 0.19 25);
+  --color-error-surface: var(--color-rose-50);
+  --color-error-border: var(--color-rose-300);
   --color-primary-hover: oklch(0.34 0.006 270);
   --color-control-surface: oklch(0.97 0.004 285);
   --color-control-hover: var(--color-canvas);
@@ -88,6 +90,18 @@ body {
   box-sizing: border-box;
 }
 
+/* Toast entrance stays outside document flow and never animates layout. */
+@keyframes status-toast-enter {
+  from {
+    transform: translateY(-0.75rem);
+    opacity: 0.8;
+  }
+}
+
+.status-toast {
+  animation: status-toast-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* Base UI supplies gesture state; these styles animate it into view. */
 .reading-drawer-popup {
   transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -132,6 +146,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .status-toast {
+    animation: none;
+  }
+
   .reading-drawer-popup,
   .reading-drawer-backdrop {
     transition: none;

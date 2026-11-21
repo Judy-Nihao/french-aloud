@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronDown, Eraser, Settings } from "lucide-react";
 import { AccessSettings } from "@/components/AccessSettings";
 import { useAccessToken } from "@/components/useAccessToken";
 import { PlayAudioButton } from "@/components/PlayAudioButton";
+import { StatusToast, type StatusToastMessage } from "@/components/StatusToast";
 import { SpeechSpeedControl } from "@/components/SpeechSpeedControl";
 import { Button } from "@/components/ui/Button";
 import { CopyTextButton } from "@/components/CopyTextButton";
@@ -53,14 +54,14 @@ export const FrenchReader = () => {
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
   const [selectedVoiceId, setSelectedVoiceId] = useState(defaultVoiceId);
-  const [statusMessage, setStatusMessage] = useState("");
+  const [status, setStatus] = useState<StatusToastMessage | null>(null);
   const [cacheStatus, setCacheStatus] = useState<"hit" | "miss" | null>(null);
   const [speed, setSpeed] = useState(1);
   const [readings, setReadings] = useState<Reading[]>([]);
   const readingsRef = useRef<Reading[]>([]);
   const [storageError, setStorageError] = useState(false);
   const access = useAccessToken(() => {
-    setStatusMessage("");
+    setStatus(null);
     setCacheStatus(null);
   });
 
@@ -113,7 +114,10 @@ export const FrenchReader = () => {
               aria-label={access.open ? "Back to reading" : "Settings"}
               aria-expanded={access.open}
               aria-controls="access-settings-panel"
-              onClick={() => access.setOpen(!access.open)}
+              onClick={() => {
+                setStatus(null);
+                access.setOpen(!access.open);
+              }}
             >
               {access.open ? (
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -145,7 +149,7 @@ export const FrenchReader = () => {
               onRestore={(savedText) => {
                 access.setOpen(false);
                 setText(savedText);
-                setStatusMessage("");
+                setStatus(null);
                 setCacheStatus(null);
               }}
             />
@@ -170,7 +174,7 @@ export const FrenchReader = () => {
             value={text}
             onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
               setText(event.target.value);
-              setStatusMessage("");
+              setStatus(null);
               setCacheStatus(null);
             }}
           />
@@ -180,7 +184,7 @@ export const FrenchReader = () => {
               disabled={!text}
               onClick={() => {
                 setText("");
-                setStatusMessage("");
+                setStatus(null);
                 setCacheStatus(null);
                 editorRef.current?.focus();
               }}
@@ -206,7 +210,7 @@ export const FrenchReader = () => {
           voiceName={selectedVoice?.name ?? null}
           speed={speed}
           onStatusChange={(state, message) => {
-            setStatusMessage(state === "error" ? message : "");
+            setStatus(message ? { state, message } : null);
           }}
           onCacheStatusChange={setCacheStatus}
           onPlaybackStart={(playedText) =>
@@ -264,7 +268,7 @@ export const FrenchReader = () => {
                       value={selectedGroupVoice ?? ""}
                       onChange={(event) => {
                         setSelectedVoiceId(event.target.value);
-                        setStatusMessage("");
+                        setStatus(null);
                         setCacheStatus(null);
                       }}
                     >
@@ -302,15 +306,8 @@ export const FrenchReader = () => {
             </p>
           ) : null}
         </div>
-
-        <div aria-live="polite">
-          {statusMessage ? (
-            <p className="mt-3 rounded-lg bg-control-hover px-3 py-2.5 text-control-secondary md:text-sm">
-              {statusMessage}
-            </p>
-          ) : null}
-        </div>
       </section>
+      <StatusToast status={status} />
     </>
   );
 };

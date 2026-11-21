@@ -42,6 +42,7 @@ test.after(() => {
   fs.rmSync(temp, { recursive: true });
 });
 let audio, media, fetches, request, network, revoked;
+let autoPlaying = true;
 class Audio {
   paused = true;
   defaultPlaybackRate = 1;
@@ -59,7 +60,7 @@ class Audio {
   }
   play() {
     this.paused = false;
-    this.onplaying?.();
+    if (autoPlaying) this.onplaying?.();
     return Promise.resolve();
   }
   pause() {
@@ -97,6 +98,7 @@ class Media extends EventTarget {
   }
 }
 function setup(streaming = true) {
+  autoPlaying = true;
   audio = null;
   media = null;
   fetches = 0;
@@ -236,4 +238,27 @@ test("401 and 503 remain distinguishable to the settings UI", async () => {
       { status },
     );
   }
+});
+
+test("first audio and completed download do not signal playing before the media event", async () => {
+  setup(false);
+  autoPlaying = false;
+  let playing = 0;
+  const player = new StreamingAudioPlayer(1, () => playing++);
+  const result = player.play(
+    { text: "Bonjour", voiceId: "voice" },
+    () => {},
+    "browser-test-token",
+  );
+  await tick();
+  send({ audio: btoa("mp3") });
+  send({ done: true });
+  network.close();
+  await tick();
+  assert.equal(playing, 0);
+  assert.equal(audio.paused, false);
+  audio.onplaying();
+  assert.equal(playing, 1);
+  audio.onended();
+  await result;
 });
