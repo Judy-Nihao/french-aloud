@@ -49,11 +49,7 @@ next-env.d.ts
 /.playwright-cli/
 /output/playwright/
 
-# personal design references
-/docs/design/
-
-# private project notes (local only)
-/docs/private/
+# local documentation and private project notes
+/docs/
 /DESIGN.md
 /PRODUCT.md
-/docs/development.md
