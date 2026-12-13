@@ -37,7 +37,6 @@ yarn-error.log*
 .vercel
 
 # agent / skill files
-AGENTS.md
 /.agents/
 skills-lock.json
 
@@ -49,7 +48,8 @@ next-env.d.ts
 /.playwright-cli/
 /output/playwright/
 
-# local documentation and private project notes
+# local documentation: README.md is the only public Markdown file.
+# AGENTS.md, PRODUCT.md, DESIGN.md and docs/ (PRODUCT_LOG, DESIGN_LOG, HANDOFF) stay local.
+*.md
+!/README.md
 /docs/
-/DESIGN.md
-/PRODUCT.md
