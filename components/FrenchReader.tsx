@@ -10,6 +10,7 @@ import { SpeechSpeedControl } from "@/components/SpeechSpeedControl";
 import { Button } from "@/components/ui/Button";
 import { CopyTextButton } from "@/components/CopyTextButton";
 import { RecentReadings } from "@/components/RecentReadings";
+import { TranslationPreview } from "@/components/TranslationPreview";
 import {
   addReading,
   parseReadings,
@@ -196,7 +197,7 @@ export const FrenchReader = () => {
         </div>
         {access.loaded && !access.allowed ? (
           <p className="mt-3 text-sm text-secondary">
-            Add an access token in Settings to read aloud.
+            Add an access token in Settings to read aloud and translate.
           </p>
         ) : null}
 
@@ -216,6 +217,12 @@ export const FrenchReader = () => {
           onPlaybackStart={(playedText) =>
             saveReadings(addReading(readingsRef.current, playedText))
           }
+        />
+
+        <TranslationPreview
+          text={text}
+          accessToken={access.token}
+          disabled={!access.allowed}
         />
 
         <div className="mt-8">
