@@ -1,0 +1,242 @@
+import "server-only";
+
+/** Only this module reads the OpenAI key; it must never be imported by client code. */
+export const translationModel = "gpt-5.4-mini";
+
+// Add "ja" here (with its instructions and schema) when Japanese is built.
+export type TranslationSource = "fr";
+export type Translation = { zh: string; en: string };
+export type TranslationFailureKind = "failed" | "timeout" | "quota" | "refused";
+export type TranslationFailure = Error & {
+  kind: TranslationFailureKind;
+  retryable: boolean;
+  retryAfterMs?: number;
+};
+
+type Options = {
+  text: string;
+  source: TranslationSource;
+  apiKey: string;
+  signal?: AbortSignal;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+  retryDelayMs?: number;
+};
+
+type ResponsesPayload = {
+  status?: unknown;
+  output?: unknown;
+  error?: { type?: unknown; code?: unknown } | null;
+};
+
+const endpoint = "https://api.openai.com/v1/responses";
+const maxAttempts = 2;
+// Waiting longer than this for Retry-After would outlast the client's patience.
+const maxRetryAfterMs = 5_000;
+
+const instructions: Record<TranslationSource, string> = {
+  fr:
+    "Translate the French text into Traditional Chinese as used in Taiwan (zh) " +
+    "and into natural English (en). Keep the meaning and register; do not " +
+    "explain or add notes. Keep proper names as written.",
+};
+
+const translationSchema = {
+  type: "object",
+  properties: {
+    zh: {
+      type: "string",
+      description: "Traditional Chinese (Taiwan) translation",
+    },
+    en: { type: "string", description: "English translation" },
+  },
+  required: ["zh", "en"],
+  additionalProperties: false,
+};
+
+const failure = (
+  kind: TranslationFailureKind,
+  message: string,
+  retryable = false,
+  retryAfterMs?: number,
+): TranslationFailure =>
+  Object.assign(new Error(message), { kind, retryable, retryAfterMs });
+
+export const isTranslationFailure = (
+  error: unknown,
+): error is TranslationFailure =>
+  error instanceof Error &&
+  "kind" in error &&
+  typeof (error as { kind: unknown }).kind === "string";
+
+const abortError = () =>
+  new DOMException("The translation was cancelled.", "AbortError");
+
+const wait = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(abortError());
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+
+const parseRetryAfter = (value: string | null) => {
+  const seconds = Number(value);
+  return value !== null && Number.isFinite(seconds) && seconds >= 0
+    ? seconds * 1000
+    : undefined;
+};
+
+const httpFailure = (response: Response, payload: ResponsesPayload | null) => {
+  const type = String(payload?.error?.type ?? "");
+  const code = String(payload?.error?.code ?? "");
+  const detail = `OpenAI returned ${response.status}${code ? ` (${code})` : ""}.`;
+  // Billing, spend-limit and credit errors do not recover by retrying.
+  if (
+    response.status === 429 &&
+    (type === "insufficient_quota" || /quota|spend|credit|billing/.test(code))
+  )
+    return failure("quota", detail);
+  const retryAfterMs = parseRetryAfter(response.headers.get("Retry-After"));
+  const retryable =
+    (response.status === 429 || response.status >= 500) &&
+    (retryAfterMs === undefined || retryAfterMs <= maxRetryAfterMs);
+  return failure("failed", detail, retryable, retryAfterMs);
+};
+
+const parseTranslation = (payload: ResponsesPayload | null): Translation => {
+  if (payload?.status !== "completed")
+    throw failure("failed", `OpenAI response was ${String(payload?.status)}.`);
+  const content = (Array.isArray(payload.output) ? payload.output : [])
+    .filter((item) => item?.type === "message" && Array.isArray(item.content))
+    .flatMap(
+      (item) => item.content as Array<{ type?: unknown; text?: unknown }>,
+    );
+  if (content.some((part) => part?.type === "refusal"))
+    throw failure("refused", "OpenAI refused to translate this text.");
+  const text = content.find((part) => part?.type === "output_text")?.text;
+  let parsed: unknown;
+  try {
+    parsed = typeof text === "string" ? JSON.parse(text) : null;
+  } catch {
+    parsed = null;
+  }
+  const { zh, en } = (parsed ?? {}) as { zh?: unknown; en?: unknown };
+  if (
+    typeof zh !== "string" ||
+    typeof en !== "string" ||
+    !zh.trim() ||
+    !en.trim()
+  )
+    throw failure("failed", "OpenAI returned an unusable translation.");
+  return { zh: zh.trim(), en: en.trim() };
+};
+
+const requestOnce = async ({
+  text,
+  source,
+  apiKey,
+  signal,
+  fetchImpl,
+  timeoutMs,
+}: Required<Omit<Options, "signal" | "retryDelayMs">> & {
+  signal?: AbortSignal;
+}) => {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const onAbort = () => controller.abort();
+  signal?.addEventListener("abort", onAbort, { once: true });
+  try {
+    let response: Response;
+    let payload: ResponsesPayload | null;
+    try {
+      response = await fetchImpl(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: translationModel,
+          store: false,
+          input: [
+            { role: "developer", content: instructions[source] },
+            { role: "user", content: text },
+          ],
+          text: {
+            format: {
+              type: "json_schema",
+              name: "translation",
+              strict: true,
+              schema: translationSchema,
+            },
+          },
+        }),
+        signal: controller.signal,
+      });
+      // The timer also covers a body that stops arriving mid-stream.
+      const raw = await response.text();
+      try {
+        payload = JSON.parse(raw) as ResponsesPayload;
+      } catch {
+        payload = null;
+      }
+    } catch {
+      if (signal?.aborted) throw abortError();
+      if (timedOut)
+        throw failure("timeout", "OpenAI did not respond in time.", true);
+      throw failure("failed", "Could not reach OpenAI.", true);
+    }
+    if (!response.ok) throw httpFailure(response, payload);
+    return parseTranslation(payload);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  }
+};
+
+/**
+ * Translates with one Structured Outputs request. Each attempt has its own
+ * timeout; transient failures get one bounded retry; cancellation is never
+ * retried and surfaces as an AbortError.
+ */
+export const translateText = async ({
+  text,
+  source,
+  apiKey,
+  signal,
+  fetchImpl = fetch,
+  timeoutMs = 15_000,
+  retryDelayMs = 500,
+}: Options): Promise<Translation> => {
+  for (let attempt = 1; ; attempt++) {
+    if (signal?.aborted) throw abortError();
+    try {
+      return await requestOnce({
+        text,
+        source,
+        apiKey,
+        signal,
+        fetchImpl,
+        timeoutMs,
+      });
+    } catch (error) {
+      if (
+        !isTranslationFailure(error) ||
+        !error.retryable ||
+        attempt >= maxAttempts
+      )
+        throw error;
+      await wait(Math.max(retryDelayMs, error.retryAfterMs ?? 0), signal);
+    }
+  }
+};
