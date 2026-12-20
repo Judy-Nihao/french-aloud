@@ -164,154 +164,166 @@ export const FrenchReader = () => {
         hidden={access.open}
         className="mt-5"
       >
-        <div className="rounded-control border border-border bg-surface shadow-control focus-within:border-muted focus-within:ring-4 focus-within:ring-soft">
-          <textarea
-            ref={editorRef}
-            aria-label="French text"
-            id="french-text"
-            className="block field-sizing-content min-h-32 w-full resize-y overflow-y-auto rounded-t-control bg-transparent px-4 pt-4 pb-2 leading-8 text-ink outline-none placeholder:text-placeholder md:text-lg"
-            placeholder="Type or paste a French phrase…"
-            rows={4}
-            value={text}
-            onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-              setText(event.target.value);
-              setStatus(null);
-              setCacheStatus(null);
-            }}
-          />
-          <div className="flex flex-wrap items-center justify-end gap-1 px-2 pb-2">
-            <CopyTextButton key={text} text={text} />
-            <Button
-              disabled={!text}
-              onClick={() => {
-                setText("");
-                setStatus(null);
-                setCacheStatus(null);
-                editorRef.current?.focus();
-              }}
-            >
-              <Eraser className="h-4 w-4" aria-hidden="true" />
-              Clear
-            </Button>
-          </div>
-        </div>
-        {access.loaded && !access.allowed ? (
-          <p className="mt-3 text-sm text-secondary">
-            Add an access token in Settings to read aloud and translate.
-          </p>
-        ) : null}
-
-        <PlayAudioButton
-          key={`${selectedVoiceId}:${text}:${access.revision}:${access.open}`}
-          accessToken={access.token}
-          disabled={!access.allowed}
-          onAccessError={access.onAccessError}
-          text={text}
-          voiceId={selectedVoice?.id ?? null}
-          voiceName={selectedVoice?.name ?? null}
-          speed={speed}
-          onStatusChange={(state, message) => {
-            setStatus(message ? { state, message } : null);
-          }}
-          onCacheStatusChange={setCacheStatus}
-          onPlaybackStart={(playedText) =>
-            saveReadings(addReading(readingsRef.current, playedText))
-          }
-        />
-
-        <TranslationPreview
-          text={text}
-          accessToken={access.token}
-          disabled={!access.allowed}
-        />
-
-        <div className="mt-8">
-          <div className="grid gap-5 md:grid-cols-2">
-            {voiceGroups.map((group) => {
-              const groupVoices = voices.filter(
-                (voice) => voice.gender === group.gender,
-              );
-              const selectId = `${group.gender}-voice`;
-              const selectedGroupVoice = groupVoices.some(
-                (voice) => voice.id === selectedVoiceId,
-              )
-                ? selectedVoiceId
-                : "";
-              const isSelected = Boolean(selectedGroupVoice);
-
-              return (
-                <div
-                  key={group.gender}
-                  className={`rounded-control border p-3 transition-colors duration-200 motion-reduce:transition-none ${
-                    isSelected ? group.selectedClassName : "border-transparent"
-                  }`}
-                  aria-current={isSelected ? "true" : undefined}
-                >
-                  <div className="mb-2 flex min-h-8 items-center justify-between gap-3">
-                    <label
-                      className={`inline-flex min-h-8 items-center rounded-md px-3 py-1.5 font-medium md:text-sm ${group.labelClassName}`}
-                      htmlFor={selectId}
-                    >
-                      {group.label}
-                    </label>
-
-                    {isSelected ? (
-                      <span
-                        className={`font-semibold md:text-xs ${group.selectedLabelClassName}`}
-                      >
-                        Selected
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="relative">
-                    <select
-                      id={selectId}
-                      className={`min-h-12 w-full cursor-pointer appearance-none rounded-lg border bg-control-surface px-4 py-3 pr-11 font-medium text-control-ink transition-colors duration-150 outline-none hover:bg-control-hover focus:ring-2 md:text-sm ${
-                        isSelected
-                          ? group.selectedControlClassName
-                          : "border-control-outline focus:border-control-focus focus:ring-control-soft"
-                      }`}
-                      value={selectedGroupVoice ?? ""}
-                      onChange={(event) => {
-                        setSelectedVoiceId(event.target.value);
-                        setStatus(null);
-                        setCacheStatus(null);
-                      }}
-                    >
-                      <option value="" disabled>
-                        {group.placeholder}
-                      </option>
-                      {groupVoices.map((voice) => (
-                        <option key={voice.id} value={voice.id}>
-                          {voice.name}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-control-muted"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <SpeechSpeedControl value={speed} onChange={setSpeed} />
-
-        <div aria-live="polite">
-          {cacheStatus ? (
-            <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-control-border bg-control-surface px-2.5 py-1 font-medium text-control-muted md:text-xs">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-control-dot"
-                aria-hidden="true"
+        {/* Desktop: text and translation on the left, voice and speed on the right.
+            Flex lives on this wrapper so it never overrides the section's `hidden`. */}
+        <div className="lg:flex lg:items-start lg:gap-10">
+          <div className="lg:min-w-0 lg:flex-1">
+            <div className="rounded-control border border-border bg-surface shadow-control focus-within:border-muted focus-within:ring-4 focus-within:ring-soft">
+              <textarea
+                ref={editorRef}
+                aria-label="French text"
+                id="french-text"
+                className="block field-sizing-content min-h-32 w-full resize-none overflow-y-auto rounded-t-control bg-transparent px-4 pt-4 pb-2 leading-8 text-ink outline-none placeholder:text-placeholder md:text-lg lg:min-h-50"
+                placeholder="Type or paste a French phrase…"
+                rows={4}
+                value={text}
+                onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+                  setText(event.target.value);
+                  setStatus(null);
+                  setCacheStatus(null);
+                }}
               />
-              API ·{" "}
-              {cacheStatus === "hit" ? "Cached audio" : "New audio generated"}
-            </p>
-          ) : null}
+              <div className="flex flex-wrap items-center justify-end gap-1 px-2 pb-2">
+                <CopyTextButton key={text} text={text} />
+                <Button
+                  disabled={!text}
+                  onClick={() => {
+                    setText("");
+                    setStatus(null);
+                    setCacheStatus(null);
+                    editorRef.current?.focus();
+                  }}
+                >
+                  <Eraser className="h-4 w-4" aria-hidden="true" />
+                  Clear
+                </Button>
+              </div>
+            </div>
+            {access.loaded && !access.allowed ? (
+              <p className="mt-3 text-sm text-secondary">
+                Add an access token in Settings to read aloud and translate.
+              </p>
+            ) : null}
+
+            <PlayAudioButton
+              key={`${selectedVoiceId}:${text}:${access.revision}:${access.open}`}
+              accessToken={access.token}
+              disabled={!access.allowed}
+              onAccessError={access.onAccessError}
+              text={text}
+              voiceId={selectedVoice?.id ?? null}
+              voiceName={selectedVoice?.name ?? null}
+              speed={speed}
+              onStatusChange={(state, message) => {
+                setStatus(message ? { state, message } : null);
+              }}
+              onCacheStatusChange={setCacheStatus}
+              onPlaybackStart={(playedText) =>
+                saveReadings(addReading(readingsRef.current, playedText))
+              }
+            />
+
+            <TranslationPreview
+              text={text}
+              accessToken={access.token}
+              disabled={!access.allowed}
+            />
+          </div>
+
+          <div className="lg:w-90 lg:shrink-0">
+            <div className="mt-8 lg:mt-0">
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 lg:gap-3">
+                {voiceGroups.map((group) => {
+                  const groupVoices = voices.filter(
+                    (voice) => voice.gender === group.gender,
+                  );
+                  const selectId = `${group.gender}-voice`;
+                  const selectedGroupVoice = groupVoices.some(
+                    (voice) => voice.id === selectedVoiceId,
+                  )
+                    ? selectedVoiceId
+                    : "";
+                  const isSelected = Boolean(selectedGroupVoice);
+
+                  return (
+                    <div
+                      key={group.gender}
+                      className={`rounded-control border p-3 transition-colors duration-200 motion-reduce:transition-none ${
+                        isSelected
+                          ? group.selectedClassName
+                          : "border-transparent"
+                      }`}
+                      aria-current={isSelected ? "true" : undefined}
+                    >
+                      <div className="mb-2 flex min-h-8 items-center justify-between gap-3">
+                        <label
+                          className={`inline-flex min-h-8 items-center rounded-md px-3 py-1.5 font-medium md:text-sm ${group.labelClassName}`}
+                          htmlFor={selectId}
+                        >
+                          {group.label}
+                        </label>
+
+                        {isSelected ? (
+                          <span
+                            className={`font-semibold md:text-xs ${group.selectedLabelClassName}`}
+                          >
+                            Selected
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="relative">
+                        <select
+                          id={selectId}
+                          className={`min-h-12 w-full cursor-pointer appearance-none rounded-lg border bg-control-surface px-4 py-3 pr-11 font-medium text-control-ink transition-colors duration-150 outline-none hover:bg-control-hover focus:ring-2 md:text-sm ${
+                            isSelected
+                              ? group.selectedControlClassName
+                              : "border-control-outline focus:border-control-focus focus:ring-control-soft"
+                          }`}
+                          value={selectedGroupVoice ?? ""}
+                          onChange={(event) => {
+                            setSelectedVoiceId(event.target.value);
+                            setStatus(null);
+                            setCacheStatus(null);
+                          }}
+                        >
+                          <option value="" disabled>
+                            {group.placeholder}
+                          </option>
+                          {groupVoices.map((voice) => (
+                            <option key={voice.id} value={voice.id}>
+                              {voice.name}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-control-muted"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <SpeechSpeedControl value={speed} onChange={setSpeed} />
+
+            <div aria-live="polite">
+              {cacheStatus ? (
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-control-border bg-control-surface px-2.5 py-1 font-medium text-control-muted md:text-xs">
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-control-dot"
+                    aria-hidden="true"
+                  />
+                  API ·{" "}
+                  {cacheStatus === "hit"
+                    ? "Cached audio"
+                    : "New audio generated"}
+                </p>
+              ) : null}
+            </div>
+          </div>
         </div>
       </section>
       <StatusToast status={status} />
