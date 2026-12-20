@@ -24,7 +24,7 @@ export const SpeechSpeedControl = ({
           Playback speed
         </label>
         <output
-          className="min-w-14 rounded-md border border-border-control bg-control-surface px-2 py-1 text-center font-medium text-ink tabular-nums md:text-sm"
+          className="min-w-14 text-right text-lg font-semibold text-ink tabular-nums"
           htmlFor="playback-speed"
         >
           {formatSpeed(value)}
