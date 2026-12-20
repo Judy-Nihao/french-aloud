@@ -17,9 +17,22 @@ const render = (state, language = "zh") =>
     }),
   );
 
-test("loading shows Translating… and no retry", () => {
+test("loading shows a skeleton, with Translating… only for screen readers", () => {
   const html = render({ status: "loading", text: "Merci" });
-  assert.match(html, /Translating…/);
+  // Visible placeholder lines, hidden from assistive technology.
+  const skeleton = html.match(
+    /<div[^>]*aria-hidden="true"[^>]*>(.*?)<\/div><\/div>/s,
+  );
+  assert.ok(skeleton, "expected an aria-hidden skeleton");
+  assert.ok(
+    (skeleton[1].match(/<div/g) ?? []).length >= 2,
+    "two placeholder lines",
+  );
+  // The words exist once, and only in screen-reader-only text.
+  assert.equal((html.match(/Translating…/g) ?? []).length, 1);
+  assert.match(html, /<span class="sr-only">Translating…<\/span>/);
+  // The pulse stops when the user asks for reduced motion.
+  assert.match(skeleton[0], /motion-reduce:animate-none/);
   assert.doesNotMatch(html, /Try again|role="alert"/);
 });
 

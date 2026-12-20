@@ -41,13 +41,24 @@ export const TranslationResult = ({
       </div>
     );
   }
+  if (state.status === "loading") {
+    return (
+      <div className="min-w-0 flex-1 py-2">
+        <span className="sr-only">Translating…</span>
+        {/* Two bars sit where two 28 px text lines would, so the result replaces them in place. */}
+        <div
+          aria-hidden="true"
+          className="flex animate-pulse flex-col gap-3 py-1.5 motion-reduce:animate-none"
+        >
+          <div className="h-4 w-11/12 rounded-full bg-soft" />
+          <div className="h-4 w-2/3 rounded-full bg-soft" />
+        </div>
+      </div>
+    );
+  }
   return (
     <p className="min-w-0 flex-1 py-2 text-base leading-7 wrap-break-word text-body">
-      {state.status === "loading"
-        ? "Translating…"
-        : state.status === "success"
-          ? state.translation[language]
-          : null}
+      {state.status === "success" ? state.translation[language] : null}
     </p>
   );
 };
