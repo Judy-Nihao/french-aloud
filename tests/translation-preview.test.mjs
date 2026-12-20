@@ -4,13 +4,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { loadTs } from "./load-ts.mjs";
 
-const { TranslationResult, TranslationPreview } = loadTs(
-  "../components/TranslationPreview.tsx",
-  {
+const { TranslationResult, TranslationPreview, TranslationPlaceholder } =
+  loadTs("../components/TranslationPreview.tsx", {
     "@/lib/translation-client": { createTranslationLoader: () => ({}) },
     "@/components/ui/Button": loadTs("../components/ui/Button.tsx"),
-  },
-);
+  });
 const render = (state, language = "zh") =>
   renderToStaticMarkup(
     createElement(TranslationResult, {
@@ -72,9 +70,16 @@ const renderPreview = (props) =>
     }),
   );
 
-test("the card is hidden without French text or access", () => {
-  assert.equal(renderPreview({ text: "   " }), "");
-  assert.equal(renderPreview({ disabled: true }), "");
+test("the card shows from the start, with a placeholder before any text", () => {
+  for (const props of [{ text: "   " }, { disabled: true }]) {
+    const html = renderPreview(props);
+    assert.match(html, /<h2[^>]*>.*Translate<\/h2>/s);
+    assert.match(html, /role="group" aria-label="Translation language"/);
+    // 中 is selected by default, so the hint is in Chinese.
+    assert.match(html, /<p[^>]*lang="zh-Hant-TW"[^>]*>翻譯會顯示在這裡。<\/p>/);
+    // Nothing is loading, so no skeleton and no Translating….
+    assert.doesNotMatch(html, /Translating…|animate-pulse/);
+  }
 });
 
 test("the card is always open and switches language with two buttons", () => {
@@ -87,4 +92,14 @@ test("the card is always open and switches language with two buttons", () => {
   assert.match(html, /<button[^>]*aria-pressed="false"[^>]*>EN<\/button>/);
   // Before the first result the card already shows the loading skeleton.
   assert.match(html, /<span class="sr-only">Translating…<\/span>/);
+});
+
+test("the placeholder follows the selected language", () => {
+  const html = (language) =>
+    renderToStaticMarkup(createElement(TranslationPlaceholder, { language }));
+  assert.match(html("zh"), /lang="zh-Hant-TW"[^>]*>翻譯會顯示在這裡。</);
+  assert.match(
+    html("en"),
+    /lang="en"[^>]*>The translation will appear here\.</,
+  );
 });

@@ -14,7 +14,7 @@ export const SpeechSpeedControl = ({
   onChange,
 }: SpeechSpeedControlProps) => {
   return (
-    <fieldset className="mt-8 rounded-control border border-transparent bg-control-surface px-4 py-4 md:px-5 lg:mt-5">
+    <fieldset className="mt-5 rounded-control border border-border bg-surface px-4 py-4 shadow-control md:px-5 lg:mt-3">
       <legend className="sr-only">Playback speed</legend>
       <div className="flex items-center justify-between gap-4">
         <label
@@ -24,7 +24,7 @@ export const SpeechSpeedControl = ({
           Playback speed
         </label>
         <output
-          className="min-w-14 rounded-md bg-control-soft px-2 py-1 text-center font-medium text-ink tabular-nums md:text-sm"
+          className="min-w-14 rounded-md border border-border-control bg-control-surface px-2 py-1 text-center font-medium text-ink tabular-nums md:text-sm"
           htmlFor="playback-speed"
         >
           {formatSpeed(value)}

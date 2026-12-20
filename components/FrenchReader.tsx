@@ -231,7 +231,7 @@ export const FrenchReader = () => {
           </div>
 
           <div className="lg:w-90 lg:shrink-0">
-            <div className="mt-8 lg:mt-0">
+            <div className="mt-5 lg:mt-0">
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 lg:gap-3">
                 {voiceGroups.map((group) => {
                   const groupVoices = voices.filter(
@@ -251,7 +251,7 @@ export const FrenchReader = () => {
                       className={`rounded-control border p-3 transition-colors duration-200 motion-reduce:transition-none ${
                         isSelected
                           ? group.selectedClassName
-                          : "border-transparent"
+                          : "border-border bg-surface"
                       }`}
                       aria-current={isSelected ? "true" : undefined}
                     >
@@ -311,7 +311,7 @@ export const FrenchReader = () => {
 
             <div aria-live="polite">
               {cacheStatus ? (
-                <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-control-border bg-control-surface px-2.5 py-1 font-medium text-control-muted md:text-xs">
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-2.5 py-1 font-medium text-control-muted md:text-xs">
                   <span
                     className="h-1.5 w-1.5 rounded-full bg-control-dot"
                     aria-hidden="true"

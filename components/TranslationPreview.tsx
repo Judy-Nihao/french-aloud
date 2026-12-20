@@ -48,15 +48,39 @@ export const TranslationResult = ({
           aria-hidden="true"
           className="flex animate-pulse flex-col gap-3 py-2 motion-reduce:animate-none"
         >
-          <div className="h-4 w-11/12 rounded-full bg-soft" />
-          <div className="h-4 w-2/3 rounded-full bg-soft" />
+          <div className="h-4 w-11/12 rounded-full bg-border" />
+          <div className="h-4 w-2/3 rounded-full bg-border" />
         </div>
       </div>
     );
   }
   return (
-    <p className="text-lg/7.5 wrap-break-word text-body">
+    <p
+      lang={language === "zh" ? "zh-Hant-TW" : "en"}
+      className="text-lg/7.5 wrap-break-word text-body"
+    >
       {state.translation[language]}
+    </p>
+  );
+};
+
+const placeholders: Record<
+  TranslationLanguage,
+  { lang: string; text: string }
+> = {
+  zh: { lang: "zh-Hant-TW", text: "翻譯會顯示在這裡。" },
+  en: { lang: "en", text: "The translation will appear here." },
+};
+
+export const TranslationPlaceholder = ({
+  language,
+}: {
+  language: TranslationLanguage;
+}) => {
+  const { lang, text } = placeholders[language];
+  return (
+    <p lang={lang} className="text-lg/7.5 text-placeholder">
+      {text}
     </p>
   );
 };
@@ -68,8 +92,9 @@ type PreviewProps = {
 };
 
 /**
- * Translation card below Read aloud. It shows only when there is French text
- * and access is allowed. One request returns both languages, so switching
+ * Translation card below Read aloud. It is always shown; it translates only
+ * when there is French text and access is allowed, and otherwise shows a
+ * placeholder. One request returns both languages, so switching
  * 中／EN never refetches. Keep it mounted across text changes; do not key it
  * by `text`.
  */
@@ -84,20 +109,18 @@ export const TranslationPreview = ({
     createTranslationLoader({ onChange: setState }),
   );
   const french = text.trim();
-  const visible = Boolean(french) && !disabled;
+  const active = Boolean(french) && !disabled;
 
   useEffect(() => {
-    if (visible) loader.load(french, accessToken);
+    if (active) loader.load(french, accessToken);
     else loader.cancel();
-  }, [loader, visible, french, accessToken]);
+  }, [loader, active, french, accessToken]);
   useEffect(() => () => loader.cancel(), [loader]);
-
-  if (!visible) return null;
 
   return (
     <section
       aria-labelledby="translation-heading"
-      className="mt-6 rounded-control bg-canvas"
+      className="mt-6 rounded-control border border-border bg-control-surface"
     >
       <div className="flex items-center justify-between gap-3 pt-2 pr-2 pl-4">
         <h2
@@ -134,11 +157,15 @@ export const TranslationPreview = ({
         </div>
       </div>
       <div className="px-4 pt-2 pb-5" aria-live="polite">
-        <TranslationResult
-          state={state}
-          language={language}
-          onRetry={loader.retry}
-        />
+        {active ? (
+          <TranslationResult
+            state={state}
+            language={language}
+            onRetry={loader.retry}
+          />
+        ) : (
+          <TranslationPlaceholder language={language} />
+        )}
       </div>
     </section>
   );
