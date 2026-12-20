@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
-import { ChevronDown, Languages, RotateCcw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Languages, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import {
   createTranslationLoader,
@@ -27,11 +27,8 @@ export const TranslationResult = ({
 }: ResultProps) => {
   if (state.status === "error") {
     return (
-      <div className="min-w-0 flex-1">
-        <p
-          role="alert"
-          className="py-2 text-base leading-7 wrap-break-word text-error"
-        >
+      <div>
+        <p role="alert" className="text-lg/7.5 wrap-break-word text-error">
           {state.message}
         </p>
         <Button className="mt-1 -ml-3" onClick={onRetry}>
@@ -41,14 +38,15 @@ export const TranslationResult = ({
       </div>
     );
   }
-  if (state.status === "loading") {
+  // Idle only shows for the first frame, before the loader starts.
+  if (state.status !== "success") {
     return (
-      <div className="min-w-0 flex-1 py-2">
+      <div>
         <span className="sr-only">Translating…</span>
-        {/* Two bars sit where two 28 px text lines would, so the result replaces them in place. */}
+        {/* Two bars sit where two 30 px text lines would, so the result replaces them in place. */}
         <div
           aria-hidden="true"
-          className="flex animate-pulse flex-col gap-3 py-1.5 motion-reduce:animate-none"
+          className="flex animate-pulse flex-col gap-3 py-2 motion-reduce:animate-none"
         >
           <div className="h-4 w-11/12 rounded-full bg-soft" />
           <div className="h-4 w-2/3 rounded-full bg-soft" />
@@ -57,8 +55,8 @@ export const TranslationResult = ({
     );
   }
   return (
-    <p className="min-w-0 flex-1 py-2 text-base leading-7 wrap-break-word text-body">
-      {state.status === "success" ? state.translation[language] : null}
+    <p className="text-lg/7.5 wrap-break-word text-body">
+      {state.translation[language]}
     </p>
   );
 };
@@ -70,81 +68,78 @@ type PreviewProps = {
 };
 
 /**
- * Translate disclosure below Read aloud, matching the extension's layout.
- * One request returns both languages, so switching 中／EN never refetches.
- * Keep it mounted across text changes; do not key it by `text`.
+ * Translation card below Read aloud. It shows only when there is French text
+ * and access is allowed. One request returns both languages, so switching
+ * 中／EN never refetches. Keep it mounted across text changes; do not key it
+ * by `text`.
  */
 export const TranslationPreview = ({
   text,
   accessToken,
   disabled,
 }: PreviewProps) => {
-  const [open, setOpen] = useState(true);
   const [language, setLanguage] = useState<TranslationLanguage>("zh");
   const [state, setState] = useState<TranslationState>({ status: "idle" });
   const [loader] = useState(() =>
     createTranslationLoader({ onChange: setState }),
   );
   const french = text.trim();
-  const expanded = open && Boolean(french) && !disabled;
+  const visible = Boolean(french) && !disabled;
 
   useEffect(() => {
-    if (expanded) loader.load(french, accessToken);
+    if (visible) loader.load(french, accessToken);
     else loader.cancel();
-  }, [loader, expanded, french, accessToken]);
+  }, [loader, visible, french, accessToken]);
   useEffect(() => () => loader.cancel(), [loader]);
 
-  return (
-    <div className="mt-3 border-b border-border">
-      <button
-        type="button"
-        className="mb-1 flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-control px-3 py-3 text-left text-sm font-medium text-secondary transition-[color,background-color,transform] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-panel enabled:hover:bg-hover enabled:hover:text-ink enabled:active:translate-y-px enabled:active:bg-soft enabled:active:text-ink disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:translate-y-0"
-        disabled={!french || disabled}
-        aria-expanded={expanded}
-        aria-controls="translation-result"
-        onClick={() => setOpen((current) => !current)}
-      >
-        <Languages className="h-4 w-4" aria-hidden="true" />
-        <span>Translate</span>
-        <span className="ml-auto flex size-6 shrink-0 items-center justify-center">
-          <ChevronDown
-            className={`h-4 w-4 transition-transform duration-200 motion-reduce:transition-none ${expanded ? "rotate-180" : ""}`}
-            aria-hidden="true"
-          />
-        </span>
-      </button>
+  if (!visible) return null;
 
-      {expanded ? (
-        <div id="translation-result" className="px-3 pb-4" aria-live="polite">
-          <div className="flex items-start gap-4 pt-3">
-            <TranslationResult
-              state={state}
-              language={language}
-              onRetry={loader.retry}
-            />
-            <label className="relative flex shrink-0 items-center">
-              <span className="sr-only">Translation language</span>
-              <select
-                className="min-h-11 min-w-16 cursor-pointer appearance-none rounded-control border border-border bg-surface py-2 pr-7 pl-3 text-sm font-medium text-secondary transition-[color,background-color,border-color] outline-none hover:border-border-control hover:bg-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-panel active:bg-soft motion-reduce:transition-none"
-                value={language}
-                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                  setLanguage(event.target.value as TranslationLanguage)
-                }
+  return (
+    <section
+      aria-labelledby="translation-heading"
+      className="mt-6 rounded-control bg-canvas"
+    >
+      <div className="flex items-center justify-between gap-3 pt-2 pr-2 pl-4">
+        <h2
+          id="translation-heading"
+          className="inline-flex items-center gap-2 text-sm font-medium text-secondary"
+        >
+          <Languages className="h-4 w-4" aria-hidden="true" />
+          Translate
+        </h2>
+        {/* 12 px outer radius, 2 px padding + 1 px border: inner 8 px is the nearest built-in to the concentric 9 px. */}
+        <div
+          role="group"
+          aria-label="Translation language"
+          className="inline-flex gap-0.5 rounded-control border border-border-control bg-surface p-0.5"
+        >
+          {targetLanguages.map((option) => {
+            const selected = option.value === language;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                aria-pressed={selected}
+                className={`min-h-11 min-w-12 cursor-pointer rounded-lg text-sm transition-[color,background-color] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 motion-reduce:transition-none ${
+                  selected
+                    ? "bg-ink font-semibold text-surface"
+                    : "font-medium text-secondary hover:bg-hover hover:text-ink"
+                }`}
+                onClick={() => setLanguage(option.value)}
               >
-                {targetLanguages.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-muted"
-                aria-hidden="true"
-              />
-            </label>
-          </div>
+                {option.label}
+              </button>
+            );
+          })}
         </div>
-      ) : null}
-    </div>
+      </div>
+      <div className="px-4 pt-2 pb-5" aria-live="polite">
+        <TranslationResult
+          state={state}
+          language={language}
+          onRetry={loader.retry}
+        />
+      </div>
+    </section>
   );
 };

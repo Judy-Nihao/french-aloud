@@ -4,10 +4,13 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { loadTs } from "./load-ts.mjs";
 
-const { TranslationResult } = loadTs("../components/TranslationPreview.tsx", {
-  "@/lib/translation-client": { createTranslationLoader: () => ({}) },
-  "@/components/ui/Button": loadTs("../components/ui/Button.tsx"),
-});
+const { TranslationResult, TranslationPreview } = loadTs(
+  "../components/TranslationPreview.tsx",
+  {
+    "@/lib/translation-client": { createTranslationLoader: () => ({}) },
+    "@/components/ui/Button": loadTs("../components/ui/Button.tsx"),
+  },
+);
 const render = (state, language = "zh") =>
   renderToStaticMarkup(
     createElement(TranslationResult, {
@@ -57,4 +60,31 @@ test("errors are alerts with a Try again button", () => {
   assert.equal((html.match(/role="alert"/g) ?? []).length, 1);
   assert.match(html, /Translation took too long\. Try again\./);
   assert.match(html, /<button[^>]*>.*Try again<\/button>/s);
+});
+
+const renderPreview = (props) =>
+  renderToStaticMarkup(
+    createElement(TranslationPreview, {
+      text: "Merci",
+      accessToken: "token",
+      disabled: false,
+      ...props,
+    }),
+  );
+
+test("the card is hidden without French text or access", () => {
+  assert.equal(renderPreview({ text: "   " }), "");
+  assert.equal(renderPreview({ disabled: true }), "");
+});
+
+test("the card is always open and switches language with two buttons", () => {
+  const html = renderPreview();
+  assert.match(html, /<h2[^>]*>.*Translate<\/h2>/s);
+  // No collapsible header and no dropdown any more.
+  assert.doesNotMatch(html, /aria-expanded|<select/);
+  assert.match(html, /role="group" aria-label="Translation language"/);
+  assert.match(html, /<button[^>]*aria-pressed="true"[^>]*>中<\/button>/);
+  assert.match(html, /<button[^>]*aria-pressed="false"[^>]*>EN<\/button>/);
+  // Before the first result the card already shows the loading skeleton.
+  assert.match(html, /<span class="sr-only">Translating…<\/span>/);
 });
