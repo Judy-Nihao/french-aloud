@@ -24,28 +24,29 @@ const voiceGroups: Array<{
   gender: VoiceGender;
   label: string;
   labelClassName: string;
-  selectedClassName: string;
+  /** Both cards keep their accent border; the "Selected" label marks the active one. */
+  cardClassName: string;
   selectedLabelClassName: string;
-  selectedControlClassName: string;
+  controlClassName: string;
   placeholder: string;
 }> = [
   {
-    selectedControlClassName:
+    controlClassName:
       "border-female-border focus:border-female-selected focus:ring-female-label",
     gender: "female",
     label: "Female voices",
     labelClassName: "bg-female-label text-female-ink",
-    selectedClassName: "border-female-border bg-surface",
+    cardClassName: "border-female-border",
     selectedLabelClassName: "text-female-selected",
     placeholder: "Choose a female voice",
   },
   {
-    selectedControlClassName:
+    controlClassName:
       "border-male-border focus:border-male-selected focus:ring-male-label",
     gender: "male",
     label: "Male voices",
     labelClassName: "bg-male-label text-male-ink",
-    selectedClassName: "border-male-border bg-surface",
+    cardClassName: "border-male-border",
     selectedLabelClassName: "text-male-selected",
     placeholder: "Choose a male voice",
   },
@@ -101,15 +102,7 @@ export const FrenchReader = () => {
     <>
       <header>
         <div>
-          <h1 className="relative isolate inline-block max-w-full py-3 pr-7 pl-4 text-left font-heading text-4xl leading-tight font-bold tracking-tight text-ink italic md:py-4 md:pr-10 md:pl-5 md:text-[2.75rem]">
-            <svg
-              className="pointer-events-none absolute inset-0 -z-10 h-full w-full mask-[linear-gradient(to_right,black_60%,rgb(0_0_0/0.85)_73%,rgb(0_0_0/0.35)_90%,transparent_100%)] fill-heading-accent"
-              viewBox="0 0 400 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path d="M30 25 C95 22 260 2 340 2 C374 2 398 22 398 50 C398 78 374 98 340 98 C260 98 95 78 30 75 C13 74 2 64 2 50 C2 36 13 26 30 25 Z" />
-            </svg>
+          <h1 className="inline-block max-w-full py-3 pr-7 pl-4 text-left font-heading text-4xl leading-tight font-bold tracking-tight text-brand italic md:py-4 md:pr-10 md:pl-5 md:text-[2.75rem]">
             French Aloud
           </h1>
           <div className="absolute -top-11 right-[-0.5px] left-0 flex translate-y-[-0.5px] items-center justify-end gap-1 md:gap-3">
@@ -274,11 +267,7 @@ export const FrenchReader = () => {
                   return (
                     <div
                       key={group.gender}
-                      className={`rounded-control border p-3 transition-colors duration-200 motion-reduce:transition-none ${
-                        isSelected
-                          ? group.selectedClassName
-                          : "border-border bg-surface"
-                      }`}
+                      className={`rounded-control border bg-surface p-3 ${group.cardClassName}`}
                       aria-current={isSelected ? "true" : undefined}
                     >
                       <div className="mb-2 flex min-h-8 items-center justify-between gap-3">
@@ -301,11 +290,7 @@ export const FrenchReader = () => {
                       <div className="relative">
                         <select
                           id={selectId}
-                          className={`min-h-12 w-full cursor-pointer appearance-none rounded-lg border bg-control-surface px-4 py-3 pr-11 font-medium text-control-ink transition-colors duration-150 outline-none hover:bg-control-hover focus:ring-2 md:text-sm ${
-                            isSelected
-                              ? group.selectedControlClassName
-                              : "border-control-outline focus:border-control-focus focus:ring-control-soft"
-                          }`}
+                          className={`min-h-12 w-full cursor-pointer appearance-none rounded-lg border bg-control-surface px-4 py-3 pr-11 font-medium text-control-ink transition-colors duration-150 outline-none hover:bg-control-hover focus:ring-2 md:text-sm ${group.controlClassName}`}
                           value={selectedGroupVoice ?? ""}
                           onChange={(event) => {
                             setSelectedVoiceId(event.target.value);

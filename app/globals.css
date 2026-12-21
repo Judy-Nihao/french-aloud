@@ -4,13 +4,14 @@
 @theme inline {
   --font-heading: var(--font-plus-jakarta-sans), system-ui, sans-serif;
   --font-sans: system-ui, sans-serif;
-  --color-canvas: oklch(0.945 0.006 285);
-  --color-panel: oklch(0.982 0.003 285);
-  --color-heading-accent: oklch(0.89 0.18 95);
+  /* 2026-12-22 palette: neutral grays with orange, purple and lime accents. */
+  --color-canvas: #ececec;
+  --color-panel: #f7f7f7;
+  --color-panel-border: #dedede;
   --color-surface: oklch(0.994 0.002 95);
   --color-hover: oklch(0.955 0 0);
   --color-soft: oklch(0.925 0 0);
-  --color-border: oklch(0.875 0.006 285);
+  --color-border: #e0e0e0;
   --color-border-control: oklch(0.76 0.008 285);
   --color-border-active: oklch(0.245 0.003 270);
   --color-focus: oklch(0.5 0.008 285);
@@ -28,7 +29,6 @@
   --color-control-surface: oklch(0.97 0.004 285);
   --color-control-hover: var(--color-canvas);
   --color-control-soft: oklch(0.925 0 0);
-  --color-control-border: oklch(0.9 0 0);
   --color-control-outline: var(--color-border-control);
   --color-control-focus: var(--color-focus);
   --color-control-muted: var(--color-muted);
@@ -37,24 +37,31 @@
   --color-control-strong: var(--color-strong);
   --color-control-ink: var(--color-ink);
   --color-control-dot: var(--color-muted);
-  --color-tab: var(--color-heading-accent);
-  --color-tab-hover: oklch(0.86 0.175 95);
-  --color-tab-active: oklch(0.82 0.165 95);
-  --color-brand: oklch(0.71 0.15 295);
-  --color-playing: var(--color-heading-accent);
-  --color-playing-hover: oklch(0.86 0.175 95);
-  --color-playing-active: oklch(0.82 0.165 95);
-  --color-earth: oklch(0.69 0.04 85);
-  --color-female-label: var(--color-rose-100);
-  --color-female-ink: var(--color-rose-900);
-  --color-female-border: var(--color-rose-300);
-  --color-female-surface: var(--color-rose-50);
-  --color-female-selected: var(--color-rose-800);
-  --color-male-label: var(--color-sky-100);
-  --color-male-ink: var(--color-sky-900);
-  --color-male-border: var(--color-sky-300);
-  --color-male-surface: var(--color-sky-50);
-  --color-male-selected: var(--color-sky-800);
+  /* Lime: Recent readings tab and the playing Read aloud button. */
+  --color-tab: #c6f24a;
+  --color-tab-hover: #b9e43c;
+  --color-tab-active: #acd630;
+  /* Purple: the page title. */
+  --color-brand: #a96ff0;
+  --color-playing: var(--color-tab);
+  --color-playing-hover: var(--color-tab-hover);
+  --color-playing-active: var(--color-tab-active);
+  /* Translation card. */
+  --color-translate-surface: #f1fad3;
+  --color-translate-border: #d5eb95;
+  /* Japanese furigana card. */
+  --color-furigana-surface: #eeeeee;
+  --color-furigana-border: #d6d6d6;
+  /* Orange: female voices. */
+  --color-female-label: #ffe6d4;
+  --color-female-ink: #8a3a0a;
+  --color-female-border: #f7c9a6;
+  --color-female-selected: #b4520f;
+  /* Purple: male voices. */
+  --color-male-label: #e3e0fb;
+  --color-male-ink: #3d33a6;
+  --color-male-border: #ccc8f5;
+  --color-male-selected: #5a4fd0;
   --shadow-control: 0 1px 2px oklch(0.245 0.003 270 / 0.04);
   --shadow-selection: 0 4px 12px -3px oklch(0.25 0.008 270 / 0.16);
   --shadow-panel:

@@ -120,7 +120,7 @@ export const TranslationPreview = ({
   return (
     <section
       aria-labelledby="translation-heading"
-      className="mt-6 rounded-control border border-border bg-control-surface"
+      className="mt-6 rounded-control border border-translate-border bg-translate-surface"
     >
       <div className="flex items-center justify-between gap-3 pt-2 pr-2 pl-4">
         <h2
