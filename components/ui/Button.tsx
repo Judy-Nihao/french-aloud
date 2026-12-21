@@ -12,7 +12,7 @@ const variants = {
   icon: "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-strong",
   "icon-circle":
     "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-control bg-surface text-secondary shadow-control transition-colors hover:border-border-active hover:bg-hover hover:text-strong",
-  tab: "group relative inline-flex min-h-11 items-center justify-center py-2 pr-5 pl-8 text-sm md:pl-10 font-medium whitespace-nowrap text-ink focus-visible:ring-offset-2",
+  tab: "group relative inline-flex min-h-11 items-center justify-center py-2 pr-5 pl-9 text-sm md:pl-11 font-medium whitespace-nowrap text-ink focus-visible:ring-offset-2",
   pill: "inline-flex min-h-11 items-center justify-center rounded-full border border-border-control bg-surface px-4 py-2 md:text-sm font-medium whitespace-nowrap text-secondary transition-colors hover:border-border-active hover:bg-hover hover:text-strong focus-visible:ring-offset-2",
 };
 
