@@ -93,6 +93,10 @@ export const FrenchReader = () => {
   const selectedVoice =
     voices.find((voice) => voice.id === selectedVoiceId) ?? null;
 
+  // Keys ignore surrounding whitespace, so trimming on blur does not remount
+  // the buttons between mousedown and click and swallow that click.
+  const editorContentKey = text.trim();
+
   return (
     <>
       <header>
@@ -182,9 +186,31 @@ export const FrenchReader = () => {
                   setStatus(null);
                   setCacheStatus(null);
                 }}
+                onPaste={(event) => {
+                  // Drop whitespace around pasted text; inner blank lines stay.
+                  const pastedText = event.clipboardData.getData("text/plain");
+                  const cleanText = pastedText.trim();
+                  if (cleanText === pastedText) return;
+
+                  event.preventDefault();
+                  const editor = event.currentTarget;
+                  editor.setRangeText(
+                    cleanText,
+                    editor.selectionStart,
+                    editor.selectionEnd,
+                    "end",
+                  );
+                  setText(editor.value);
+                  setStatus(null);
+                  setCacheStatus(null);
+                }}
+                onBlur={(event) => {
+                  // Trailing spaces stay while typing and go when the editor loses focus.
+                  setText(event.currentTarget.value.trim());
+                }}
               />
               <div className="flex flex-wrap items-center justify-end gap-1 px-2 pb-2">
-                <CopyTextButton key={text} text={text} />
+                <CopyTextButton key={editorContentKey} text={text} />
                 <Button
                   disabled={!text}
                   onClick={() => {
@@ -206,7 +232,7 @@ export const FrenchReader = () => {
             ) : null}
 
             <PlayAudioButton
-              key={`${selectedVoiceId}:${text}:${access.revision}:${access.open}`}
+              key={`${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
               accessToken={access.token}
               disabled={!access.allowed}
               onAccessError={access.onAccessError}
