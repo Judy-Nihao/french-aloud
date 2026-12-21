@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Languages, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import {
-  createTranslationLoader,
-  type TranslationLanguage,
-  type TranslationState,
+import type {
+  TranslationLanguage,
+  TranslationState,
 } from "@/lib/translation-client";
 
 const targetLanguages: Array<{ value: TranslationLanguage; label: string }> = [
@@ -86,36 +85,23 @@ export const TranslationPlaceholder = ({
 };
 
 type PreviewProps = {
-  text: string;
-  accessToken: string;
-  disabled: boolean;
+  /** True when there is text and translation is allowed. */
+  active: boolean;
+  state: TranslationState;
+  onRetry: () => void;
 };
 
 /**
- * Translation card below Read aloud. It is always shown; it translates only
- * when there is French text and access is allowed, and otherwise shows a
- * placeholder. One request returns both languages, so switching
- * 中／EN never refetches. Keep it mounted across text changes; do not key it
- * by `text`.
+ * Translation card below Read aloud. It is always shown; while inactive it
+ * shows a placeholder. One request returns both languages (see
+ * useTranslation), so switching 中／EN never refetches.
  */
 export const TranslationPreview = ({
-  text,
-  accessToken,
-  disabled,
+  active,
+  state,
+  onRetry,
 }: PreviewProps) => {
   const [language, setLanguage] = useState<TranslationLanguage>("zh");
-  const [state, setState] = useState<TranslationState>({ status: "idle" });
-  const [loader] = useState(() =>
-    createTranslationLoader({ onChange: setState }),
-  );
-  const french = text.trim();
-  const active = Boolean(french) && !disabled;
-
-  useEffect(() => {
-    if (active) loader.load(french, accessToken);
-    else loader.cancel();
-  }, [loader, active, french, accessToken]);
-  useEffect(() => () => loader.cancel(), [loader]);
 
   return (
     <section
@@ -162,7 +148,7 @@ export const TranslationPreview = ({
           <TranslationResult
             state={state}
             language={language}
-            onRetry={loader.retry}
+            onRetry={onRetry}
           />
         ) : (
           <TranslationPlaceholder language={language} />

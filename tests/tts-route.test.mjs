@@ -19,7 +19,8 @@ const code = ts.transpileModule(source, {
 const encoder = new TextEncoder();
 const packet = (event) => encoder.encode(JSON.stringify(event) + "\n");
 let calls = 0,
-  provider;
+  provider,
+  lastOptions;
 const exports = {};
 new Function("require", "exports", code)((name) => {
   if (name === "@/lib/access-token") return loadTs("../lib/access-token.ts");
@@ -29,8 +30,9 @@ new Function("require", "exports", code)((name) => {
     return {
       speechModel: "eleven_v4_turbo",
       voiceSettings: { stability: 0.5, similarity_boost: 0.75 },
-      createSpeechStream: () => {
+      createSpeechStream: (options) => {
         calls++;
+        lastOptions = options;
         return new ReadableStream({
           start(c) {
             provider = c;
@@ -156,5 +158,35 @@ test("auth runs before body parsing, provider and even a completed cache hit", a
   delete process.env.APP_ACCESS_TOKEN;
   assert.equal((await exports.POST(request({}))).status, 503);
   process.env.APP_ACCESS_TOKEN = "test-access-token";
+  assert.equal(calls, before);
+});
+
+test("Japanese text is spoken with the ja language code and cached apart from French", async () => {
+  const finish = async (response) => {
+    const reading = response.text();
+    provider.enqueue(packet({ audio: "b25l" }));
+    provider.enqueue(packet({ done: true }));
+    provider.close();
+    await reading;
+  };
+  const text = `漢字 ${Date.now()}`;
+  const ja = await exports.POST(
+    request({ text, voiceId: "allowed", language: "ja" }),
+  );
+  assert.equal(lastOptions.languageCode, "ja");
+  await finish(ja);
+  const fr = await exports.POST(request({ text, voiceId: "allowed" }));
+  assert.equal(fr.headers.get("X-TTS-Cache"), "MISS");
+  assert.equal(lastOptions.languageCode, "fr");
+  await finish(fr);
+  const again = await exports.POST(
+    request({ text, voiceId: "allowed", language: "ja" }),
+  );
+  assert.equal(again.headers.get("X-TTS-Cache"), "HIT");
+  const before = calls;
+  const other = await exports.POST(
+    request({ text, voiceId: "allowed", language: "de" }),
+  );
+  assert.equal(other.status, 400);
   assert.equal(calls, before);
 });

@@ -166,3 +166,9 @@ test("client cancellation interrupts a pending read", async () => {
   await assert.rejects(result, { name: "AbortError" });
   assert.ok(cancelled);
 });
+
+test("the language code follows the reading language", () => {
+  const s = setup({ languageCode: "ja" });
+  assert.equal(new URL(s.url).searchParams.get("language_code"), "ja");
+  s.abort.abort();
+});

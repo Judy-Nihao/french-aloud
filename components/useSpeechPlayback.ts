@@ -65,7 +65,12 @@ export const useSpeechPlayback = ({
   };
 
   const play = async (
-    payload: { text: string; voiceId?: string; voice?: "female" | "male" },
+    payload: {
+      text: string;
+      voiceId?: string;
+      voice?: "female" | "male";
+      language?: "fr" | "ja";
+    },
     name: string,
   ) => {
     activePlayer?.stop();

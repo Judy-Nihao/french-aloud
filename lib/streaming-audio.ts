@@ -62,7 +62,12 @@ export class StreamingAudioPlayer {
   }
 
   async play(
-    payload: { text: string; voiceId?: string; voice?: "female" | "male" },
+    payload: {
+      text: string;
+      voiceId?: string;
+      voice?: "female" | "male";
+      language?: "fr" | "ja";
+    },
     onCache: (value: "hit" | "miss" | null) => void,
     accessToken: string,
   ) {

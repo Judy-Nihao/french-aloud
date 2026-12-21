@@ -1,0 +1,373 @@
+import { loadTs } from "./load-ts.mjs";
+import test, { mock } from "node:test";
+import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+// ---- OpenAI: Japanese translation with furigana segments -----------------
+
+const { translateText } = loadTs("../lib/openai-translate.ts");
+const okBody = (payload) => ({
+  status: "completed",
+  output: [
+    {
+      type: "message",
+      role: "assistant",
+      content: [{ type: "output_text", text: JSON.stringify(payload) }],
+    },
+  ],
+});
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+const queueFetch = (queue) => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push(JSON.parse(init.body));
+    return queue.shift();
+  };
+  return { calls, fetchImpl };
+};
+const sentence = "今日は雨です。";
+const segments = [
+  { text: "今日", reading: "きょう" },
+  { text: "は", reading: null },
+  { text: "雨", reading: "あめ" },
+  { text: "です。", reading: null },
+];
+const jaBase = { text: sentence, source: "ja", apiKey: "test-only-key" };
+
+test("Japanese asks for zh, en and furigana segments in one strict request", async () => {
+  const { calls, fetchImpl } = queueFetch([
+    json(okBody({ zh: "今天下雨。", en: "It is raining today.", segments })),
+  ]);
+  const result = await translateText({ ...jaBase, fetchImpl });
+  assert.deepEqual(result, {
+    zh: "今天下雨。",
+    en: "It is raining today.",
+    segments,
+  });
+  assert.equal(calls.length, 1);
+  const [developer, user] = calls[0].input;
+  assert.match(developer.content, /Japanese/);
+  assert.match(developer.content, /hiragana/);
+  assert.equal(user.content, sentence);
+  const { schema, strict } = calls[0].text.format;
+  assert.equal(strict, true);
+  assert.deepEqual(schema.required, ["zh", "en", "segments"]);
+  const item = schema.properties.segments.items;
+  assert.deepEqual(item.required, ["text", "reading"]);
+  assert.deepEqual(item.properties.reading.type, ["string", "null"]);
+  assert.equal(item.additionalProperties, false);
+  assert.doesNotMatch(JSON.stringify(calls[0]), /\$\{|undefined|\[object/);
+});
+
+test("French requests stay without segments", async () => {
+  const { calls, fetchImpl } = queueFetch([
+    json(okBody({ zh: "你好", en: "Hello" })),
+  ]);
+  const result = await translateText({
+    text: "Bonjour",
+    source: "fr",
+    apiKey: "k",
+    fetchImpl,
+  });
+  assert.deepEqual(result, { zh: "你好", en: "Hello" });
+  assert.equal(calls[0].text.format.schema.properties.segments, undefined);
+});
+
+test("readings equal to the text, or empty, become null", async () => {
+  const { fetchImpl } = queueFetch([
+    json(
+      okBody({
+        zh: "今天下雨。",
+        en: "It is raining today.",
+        segments: [
+          { text: "今日", reading: " きょう " },
+          { text: "は", reading: "は" },
+          { text: "雨", reading: "あめ" },
+          { text: "です。", reading: "" },
+        ],
+      }),
+    ),
+  ]);
+  const result = await translateText({ ...jaBase, fetchImpl });
+  assert.deepEqual(result.segments, segments);
+});
+
+test("segments that do not rebuild the sentence are retried once, then fail", async () => {
+  const wrong = okBody({
+    zh: "今天下雨。",
+    en: "It is raining today.",
+    segments: [{ text: "今日は雨", reading: "きょうはあめ" }],
+  });
+  const { calls, fetchImpl } = queueFetch([json(wrong), json(wrong)]);
+  await assert.rejects(
+    translateText({ ...jaBase, fetchImpl, retryDelayMs: 0 }),
+    (error) => error.kind === "failed",
+  );
+  assert.equal(calls.length, 2);
+
+  const good = okBody({
+    zh: "今天下雨。",
+    en: "It is raining today.",
+    segments,
+  });
+  const second = queueFetch([json(wrong), json(good)]);
+  const result = await translateText({
+    ...jaBase,
+    fetchImpl: second.fetchImpl,
+    retryDelayMs: 0,
+  });
+  assert.deepEqual(result.segments, segments);
+});
+
+test("malformed segments fail without a misaligned reading", async () => {
+  for (const bad of [
+    undefined,
+    "今日",
+    [{ text: 1, reading: null }],
+    [{ text: "今日は雨です。", reading: 3 }],
+  ]) {
+    const body = okBody({ zh: "今天", en: "Today", segments: bad });
+    const { fetchImpl } = queueFetch([json(body), json(body)]);
+    await assert.rejects(
+      translateText({ ...jaBase, fetchImpl, retryDelayMs: 0 }),
+      (error) => error.kind === "failed",
+    );
+  }
+});
+
+// ---- /api/translate accepts ja ------------------------------------------
+
+const routeCalls = [];
+const route = loadTs("../app/api/translate/route.ts", {
+  "@/lib/access-token": loadTs("../lib/access-token.ts"),
+  "@/lib/openai-translate": {
+    translationModel: "gpt-5.4-mini",
+    isTranslationFailure: () => false,
+    translateText: async (options) => {
+      routeCalls.push(options);
+      return options.source === "ja"
+        ? { zh: "今天下雨。", en: "It is raining today.", segments }
+        : { zh: "你好", en: "Hello" };
+    },
+  },
+});
+const routeRequest = (body) =>
+  new Request("http://localhost/api/translate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer test-access-token",
+    },
+    body: JSON.stringify(body),
+  });
+
+test("the route translates Japanese and caches it apart from French", async () => {
+  const saved = [process.env.APP_ACCESS_TOKEN, process.env.OPENAI_API_KEY];
+  process.env.APP_ACCESS_TOKEN = "test-access-token";
+  process.env.OPENAI_API_KEY = "test-only-key";
+  try {
+    const text = `今日は雨です。${Date.now()}`;
+    const ja = await route.POST(routeRequest({ text, source: "ja" }));
+    assert.equal(ja.status, 200);
+    assert.deepEqual(await ja.json(), {
+      source: "ja",
+      zh: "今天下雨。",
+      en: "It is raining today.",
+      segments,
+    });
+    const fr = await route.POST(routeRequest({ text, source: "fr" }));
+    assert.equal(fr.headers.get("X-Translation-Cache"), "MISS");
+    assert.deepEqual(await fr.json(), {
+      source: "fr",
+      zh: "你好",
+      en: "Hello",
+    });
+    const again = await route.POST(routeRequest({ text, source: "ja" }));
+    assert.equal(again.headers.get("X-Translation-Cache"), "HIT");
+    assert.deepEqual(
+      routeCalls.map((call) => call.source),
+      ["ja", "fr"],
+    );
+    const other = await route.POST(routeRequest({ text, source: "de" }));
+    assert.equal(other.status, 400);
+  } finally {
+    process.env.APP_ACCESS_TOKEN = saved[0];
+    process.env.OPENAI_API_KEY = saved[1];
+    if (saved[0] === undefined) delete process.env.APP_ACCESS_TOKEN;
+    if (saved[1] === undefined) delete process.env.OPENAI_API_KEY;
+  }
+});
+
+// ---- browser client --------------------------------------------------------
+
+const { requestTranslation, createTranslationLoader } = loadTs(
+  "../lib/translation-client.ts",
+  { "@/lib/access-client": loadTs("../lib/access-client.ts") },
+);
+
+test("the client sends the source language and requires segments for Japanese", async () => {
+  const bodies = [];
+  const fetchWith = (payload) => async (url, init) => {
+    bodies.push(JSON.parse(init.body));
+    return json(payload);
+  };
+  const result = await requestTranslation({
+    text: sentence,
+    source: "ja",
+    accessToken: "token",
+    fetchImpl: fetchWith({ zh: "今天下雨。", en: "It is raining.", segments }),
+  });
+  assert.deepEqual(bodies[0], { text: sentence, source: "ja" });
+  assert.deepEqual(result.segments, segments);
+  await assert.rejects(
+    requestTranslation({
+      text: sentence,
+      source: "ja",
+      accessToken: "token",
+      fetchImpl: fetchWith({ zh: "今天下雨。", en: "It is raining." }),
+    }),
+    /Unable to translate/,
+  );
+});
+
+test("the loader keeps French and Japanese results apart", async (t) => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  t.after(() => mock.timers.reset());
+  const calls = [];
+  const states = [];
+  const loader = createTranslationLoader({
+    onChange: (state) => states.push(state),
+    request: (call) =>
+      new Promise((resolve) => calls.push({ ...call, resolve })),
+  });
+  loader.load("漢字", "token", "ja");
+  mock.timers.tick(600);
+  assert.equal(calls[0].source, "ja");
+  calls[0].resolve({ zh: "漢字", en: "Kanji", segments: [] });
+  await new Promise((resolve) => setImmediate(resolve));
+  // Same text in French is a new request, not the Japanese result.
+  loader.load("漢字", "token", "fr");
+  assert.equal(states.at(-1).status, "loading");
+  mock.timers.tick(600);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].source, "fr");
+  // Switching back reuses the Japanese answer.
+  loader.load("漢字", "token", "ja");
+  assert.equal(states.at(-1).status, "success");
+  assert.equal(states.at(-1).translation.en, "Kanji");
+});
+
+// ---- Furigana card ---------------------------------------------------------
+
+const { FuriganaCard } = loadTs("../components/FuriganaCard.tsx");
+const renderCard = (props) =>
+  renderToStaticMarkup(createElement(FuriganaCard, props));
+
+test("the furigana card puts readings over kanji only, escaped", () => {
+  const html = renderCard({
+    active: true,
+    state: {
+      status: "success",
+      text: sentence,
+      translation: {
+        zh: "",
+        en: "",
+        segments: [...segments, { text: "<b>", reading: null }],
+      },
+    },
+  });
+  assert.match(html, /<h2[^>]*>.*Furigana<\/h2>/s);
+  assert.match(html, /<p lang="ja"/);
+  assert.match(
+    html,
+    /<ruby>今日<rt[^>]*>きょう<\/rt><\/ruby>は<ruby>雨<rt[^>]*>あめ<\/rt><\/ruby>です。/,
+  );
+  assert.equal((html.match(/<ruby>/g) ?? []).length, 2);
+  assert.match(html, /&lt;b&gt;/);
+});
+
+test("the furigana card shows a hint, a skeleton or a short failure note", () => {
+  const idle = renderCard({ active: false, state: { status: "idle" } });
+  assert.match(idle, /Furigana will appear here\./);
+  const loading = renderCard({
+    active: true,
+    state: { status: "loading", text: sentence },
+  });
+  assert.match(loading, /animate-pulse/);
+  assert.match(loading, /sr-only">Loading furigana…/);
+  const failed = renderCard({
+    active: true,
+    state: { status: "error", text: sentence, message: "x" },
+  });
+  // The Translate card below owns the alert and Try again.
+  assert.match(failed, /Furigana is unavailable/);
+  assert.doesNotMatch(failed, /role="alert"|<button/);
+});
+
+// ---- language choice and history -------------------------------------------
+
+const { parseReadingLanguage, readingLanguages } = loadTs(
+  "../lib/reading-language.ts",
+);
+const { addReading, parseReadings } = loadTs("../lib/reading-history.ts");
+
+test("a saved language is restored, and anything else falls back to French", () => {
+  assert.equal(parseReadingLanguage("ja"), "ja");
+  for (const value of ["fr", null, "", "de", "JA"])
+    assert.equal(parseReadingLanguage(value), "fr");
+  assert.equal(readingLanguages.ja.title, "Japanese Aloud");
+  assert.equal(readingLanguages.fr.title, "French Aloud");
+});
+
+test("history remembers Japanese readings and keeps old French entries as they are", () => {
+  let history = addReading([], "Bonjour", 1);
+  history = addReading(history, "今日は", 2, "ja");
+  assert.deepEqual(history, [
+    { text: "今日は", playedAt: 2, language: "ja" },
+    { text: "Bonjour", playedAt: 1 },
+  ]);
+  assert.deepEqual(
+    parseReadings(
+      JSON.stringify([...history, { text: "x", playedAt: 0, language: "de" }]),
+    ),
+    [
+      { text: "今日は", playedAt: 2, language: "ja" },
+      { text: "Bonjour", playedAt: 1 },
+      { text: "x", playedAt: 0 },
+    ],
+  );
+});
+
+// ---- useTranslation ---------------------------------------------------------
+
+const { useTranslation } = loadTs("../components/useTranslation.ts", {
+  "@/lib/translation-client": loadTs("../lib/translation-client.ts", {
+    "@/lib/access-client": loadTs("../lib/access-client.ts"),
+  }),
+});
+const activeFor = (options) => {
+  let result;
+  const Probe = () => {
+    result = useTranslation(options);
+    return null;
+  };
+  renderToStaticMarkup(createElement(Probe));
+  return result.active;
+};
+
+test("translation is inactive for blank text or without access", () => {
+  const base = {
+    text: "今日",
+    source: "ja",
+    accessToken: "t",
+    disabled: false,
+  };
+  assert.equal(activeFor(base), true);
+  assert.equal(activeFor({ ...base, text: "  \n " }), false);
+  assert.equal(activeFor({ ...base, disabled: true }), false);
+});

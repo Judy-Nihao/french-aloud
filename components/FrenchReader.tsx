@@ -11,6 +11,15 @@ import { Button } from "@/components/ui/Button";
 import { CopyTextButton } from "@/components/CopyTextButton";
 import { RecentReadings } from "@/components/RecentReadings";
 import { TranslationPreview } from "@/components/TranslationPreview";
+import { FuriganaCard } from "@/components/FuriganaCard";
+import { LanguageTabs } from "@/components/LanguageTabs";
+import { useTranslation } from "@/components/useTranslation";
+import {
+  LANGUAGE_KEY,
+  parseReadingLanguage,
+  readingLanguages,
+  type ReadingLanguage,
+} from "@/lib/reading-language";
 import {
   addReading,
   parseReadings,
@@ -55,6 +64,7 @@ const voiceGroups: Array<{
 export const FrenchReader = () => {
   const editorRef = useRef<HTMLTextAreaElement>(null);
   const [text, setText] = useState("");
+  const [language, setLanguage] = useState<ReadingLanguage>("fr");
   const [selectedVoiceId, setSelectedVoiceId] = useState(defaultVoiceId);
   const [status, setStatus] = useState<StatusToastMessage | null>(null);
   const [cacheStatus, setCacheStatus] = useState<"hit" | "miss" | null>(null);
@@ -77,7 +87,30 @@ export const FrenchReader = () => {
     } catch {
       setStorageError(true);
     }
+    try {
+      setLanguage(parseReadingLanguage(localStorage.getItem(LANGUAGE_KEY)));
+    } catch {
+      // Without storage the page stays in French for this visit.
+    }
   }, []);
+
+  const changeLanguage = (next: ReadingLanguage) => {
+    setLanguage(next);
+    setStatus(null);
+    setCacheStatus(null);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, next);
+    } catch {
+      // The choice still applies for this visit.
+    }
+  };
+  const languageCopy = readingLanguages[language];
+  const translation = useTranslation({
+    text,
+    source: language,
+    accessToken: access.token,
+    disabled: !access.allowed,
+  });
 
   const saveReadings = (next: Reading[]) => {
     readingsRef.current = next;
@@ -103,7 +136,7 @@ export const FrenchReader = () => {
       <header>
         <div>
           <h1 className="inline-block max-w-full py-3 pr-7 pl-4 text-left font-heading text-4xl leading-tight font-bold tracking-tight text-brand italic md:py-4 md:pr-10 md:pl-5 md:text-[2.75rem]">
-            French Aloud
+            {languageCopy.title}
           </h1>
           <div className="absolute -top-11 right-[-0.5px] left-0 flex translate-y-[-0.5px] items-end justify-between">
             <button
@@ -124,6 +157,7 @@ export const FrenchReader = () => {
               )}
             </button>
             <div className="flex items-end gap-2">
+              <LanguageTabs value={language} onChange={changeLanguage} />
               <RecentReadings
                 readings={readings}
                 storageError={storageError}
@@ -135,8 +169,9 @@ export const FrenchReader = () => {
                     ),
                   )
                 }
-                onRestore={(savedText) => {
+                onRestore={(savedText, savedLanguage) => {
                   access.setOpen(false);
+                  if (savedLanguage !== language) changeLanguage(savedLanguage);
                   setText(savedText);
                   setStatus(null);
                   setCacheStatus(null);
@@ -160,10 +195,11 @@ export const FrenchReader = () => {
             <div className="rounded-control border border-border bg-surface shadow-control focus-within:border-muted focus-within:ring-4 focus-within:ring-soft">
               <textarea
                 ref={editorRef}
-                aria-label="French text"
+                aria-label={languageCopy.textLabel}
+                lang={language}
                 id="french-text"
                 className="block field-sizing-content min-h-32 w-full resize-none overflow-y-auto rounded-t-control bg-transparent px-4 pt-4 pb-2 leading-8 text-ink outline-none placeholder:text-placeholder md:text-lg lg:min-h-50"
-                placeholder="Type or paste a French phrase…"
+                placeholder={languageCopy.placeholder}
                 rows={4}
                 value={text}
                 onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -217,7 +253,9 @@ export const FrenchReader = () => {
             ) : null}
 
             <PlayAudioButton
-              key={`${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
+              key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
+              language={language}
+              emptyMessage={languageCopy.emptyMessage}
               accessToken={access.token}
               disabled={!access.allowed}
               onAccessError={access.onAccessError}
@@ -230,14 +268,28 @@ export const FrenchReader = () => {
               }}
               onCacheStatusChange={setCacheStatus}
               onPlaybackStart={(playedText) =>
-                saveReadings(addReading(readingsRef.current, playedText))
+                saveReadings(
+                  addReading(
+                    readingsRef.current,
+                    playedText,
+                    Date.now(),
+                    language,
+                  ),
+                )
               }
             />
 
+            {language === "ja" ? (
+              <FuriganaCard
+                active={translation.active}
+                state={translation.state}
+              />
+            ) : null}
+
             <TranslationPreview
-              text={text}
-              accessToken={access.token}
-              disabled={!access.allowed}
+              active={translation.active}
+              state={translation.state}
+              onRetry={translation.retry}
             />
           </div>
 

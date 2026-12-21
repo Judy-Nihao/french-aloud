@@ -78,7 +78,7 @@ test("invalid input never reaches the provider", async () => {
     { text: "   " },
     { text: 42 },
     { text: "x".repeat(1001) },
-    { text: "Bonjour", source: "ja" },
+    { text: "Bonjour", source: "de" },
   ]) {
     const response = await route.POST(request(body));
     assert.equal(response.status, 400, JSON.stringify(body));

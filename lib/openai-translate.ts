@@ -3,9 +3,14 @@ import "server-only";
 /** Only this module reads the OpenAI key; it must never be imported by client code. */
 export const translationModel = "gpt-5.4-mini";
 
-// Add "ja" here (with its instructions and schema) when Japanese is built.
-export type TranslationSource = "fr";
-export type Translation = { zh: string; en: string };
+export type TranslationSource = "fr" | "ja";
+/** One piece of the Japanese sentence; reading is hiragana for kanji, null otherwise. */
+export type FuriganaSegment = { text: string; reading: string | null };
+export type Translation = {
+  zh: string;
+  en: string;
+  segments?: FuriganaSegment[];
+};
 export type TranslationFailureKind = "failed" | "timeout" | "quota" | "refused";
 export type TranslationFailure = Error & {
   kind: TranslationFailureKind;
@@ -39,19 +44,56 @@ const instructions: Record<TranslationSource, string> = {
     "Translate the French text into Traditional Chinese as used in Taiwan (zh) " +
     "and into natural English (en). Keep the meaning and register; do not " +
     "explain or add notes. Keep proper names as written.",
+  ja:
+    "Translate the Japanese text into Traditional Chinese as used in Taiwan (zh) " +
+    "and into natural English (en). Keep the meaning and register; do not " +
+    "explain or add notes. Keep proper names as written. Also split the " +
+    "original Japanese text into segments for furigana: give every word that " +
+    "contains kanji its reading in hiragana, as read in this context, and set " +
+    "reading to null for kana, punctuation, numbers and Latin letters. Joining " +
+    "every segment's text in order must rebuild the original text exactly, " +
+    "including spaces and punctuation.",
 };
 
-const translationSchema = {
-  type: "object",
-  properties: {
-    zh: {
-      type: "string",
-      description: "Traditional Chinese (Taiwan) translation",
-    },
-    en: { type: "string", description: "English translation" },
+const translationProperties = {
+  zh: {
+    type: "string",
+    description: "Traditional Chinese (Taiwan) translation",
   },
-  required: ["zh", "en"],
-  additionalProperties: false,
+  en: { type: "string", description: "English translation" },
+};
+
+const schemas: Record<TranslationSource, object> = {
+  fr: {
+    type: "object",
+    properties: translationProperties,
+    required: ["zh", "en"],
+    additionalProperties: false,
+  },
+  ja: {
+    type: "object",
+    properties: {
+      ...translationProperties,
+      segments: {
+        type: "array",
+        description: "The original text split for furigana, in order",
+        items: {
+          type: "object",
+          properties: {
+            text: { type: "string", description: "Original characters" },
+            reading: {
+              type: ["string", "null"],
+              description: "Hiragana reading when text has kanji, else null",
+            },
+          },
+          required: ["text", "reading"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["zh", "en", "segments"],
+    additionalProperties: false,
+  },
 };
 
 const failure = (
@@ -109,7 +151,38 @@ const httpFailure = (response: Response, payload: ResponsesPayload | null) => {
   return failure("failed", detail, retryable, retryAfterMs);
 };
 
-const parseTranslation = (payload: ResponsesPayload | null): Translation => {
+/**
+ * Readings must line up with the text, so segments that do not rebuild it
+ * are rejected (and retried once) instead of showing misplaced furigana.
+ */
+const parseSegments = (value: unknown, text: string): FuriganaSegment[] => {
+  const valid =
+    Array.isArray(value) &&
+    value.every(
+      (segment) =>
+        typeof segment?.text === "string" &&
+        (segment.reading === null || typeof segment.reading === "string"),
+    );
+  if (!valid)
+    throw failure("failed", "OpenAI returned unusable furigana.", true);
+  const segments = (value as FuriganaSegment[]).map(({ text, reading }) => {
+    const clean = reading?.trim();
+    return { text, reading: clean && clean !== text ? clean : null };
+  });
+  if (segments.map((segment) => segment.text).join("") !== text)
+    throw failure(
+      "failed",
+      "OpenAI returned furigana that does not match the text.",
+      true,
+    );
+  return segments;
+};
+
+const parseTranslation = (
+  payload: ResponsesPayload | null,
+  source: TranslationSource,
+  text: string,
+): Translation => {
   if (payload?.status !== "completed")
     throw failure("failed", `OpenAI response was ${String(payload?.status)}.`);
   const content = (Array.isArray(payload.output) ? payload.output : [])
@@ -119,14 +192,18 @@ const parseTranslation = (payload: ResponsesPayload | null): Translation => {
     );
   if (content.some((part) => part?.type === "refusal"))
     throw failure("refused", "OpenAI refused to translate this text.");
-  const text = content.find((part) => part?.type === "output_text")?.text;
+  const output = content.find((part) => part?.type === "output_text")?.text;
   let parsed: unknown;
   try {
-    parsed = typeof text === "string" ? JSON.parse(text) : null;
+    parsed = typeof output === "string" ? JSON.parse(output) : null;
   } catch {
     parsed = null;
   }
-  const { zh, en } = (parsed ?? {}) as { zh?: unknown; en?: unknown };
+  const {
+    zh,
+    en,
+    segments: rawSegments,
+  } = (parsed ?? {}) as { zh?: unknown; en?: unknown; segments?: unknown };
   if (
     typeof zh !== "string" ||
     typeof en !== "string" ||
@@ -134,7 +211,10 @@ const parseTranslation = (payload: ResponsesPayload | null): Translation => {
     !en.trim()
   )
     throw failure("failed", "OpenAI returned an unusable translation.");
-  return { zh: zh.trim(), en: en.trim() };
+  const translation = { zh: zh.trim(), en: en.trim() };
+  return source === "ja"
+    ? { ...translation, segments: parseSegments(rawSegments, text) }
+    : translation;
 };
 
 const requestOnce = async ({
@@ -177,7 +257,7 @@ const requestOnce = async ({
               type: "json_schema",
               name: "translation",
               strict: true,
-              schema: translationSchema,
+              schema: schemas[source],
             },
           },
         }),
@@ -197,7 +277,7 @@ const requestOnce = async ({
       throw failure("failed", "Could not reach OpenAI.", true);
     }
     if (!response.ok) throw httpFailure(response, payload);
-    return parseTranslation(payload);
+    return parseTranslation(payload, source, text);
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", onAbort);

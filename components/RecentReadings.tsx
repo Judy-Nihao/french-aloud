@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import type { Reading } from "@/lib/reading-history";
+import type { ReadingLanguage } from "@/lib/reading-language";
 
 export function RecentReadings({
   readings,
@@ -14,7 +15,7 @@ export function RecentReadings({
   selectedText,
 }: {
   readings: Reading[];
-  onRestore: (text: string) => void;
+  onRestore: (text: string, language: ReadingLanguage) => void;
   onRemove: (text: string) => void;
   selectedText: string;
   storageError: boolean;
@@ -89,13 +90,13 @@ export function RecentReadings({
                           type="button"
                           aria-pressed={selected}
                           onClick={() => {
-                            onRestore(reading.text);
+                            onRestore(reading.text, reading.language ?? "fr");
                             setOpen(false);
                           }}
                           className={`w-full cursor-pointer rounded-control border p-4 pr-14 text-left transition-[border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none motion-reduce:transition-none ${selected ? "border-border-control bg-hover shadow-selection active:bg-soft" : "border-border bg-surface hover:border-border-control hover:bg-hover active:bg-soft"}`}
                         >
                           <span
-                            lang="fr"
+                            lang={reading.language ?? "fr"}
                             className="block leading-7 break-words whitespace-pre-wrap md:text-base"
                           >
                             {reading.text}

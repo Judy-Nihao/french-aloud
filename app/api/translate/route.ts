@@ -5,6 +5,7 @@ import {
   translationModel,
   type Translation,
   type TranslationFailureKind,
+  type TranslationSource,
 } from "@/lib/openai-translate";
 
 export const runtime = "nodejs";
@@ -25,6 +26,8 @@ const json = (
     status,
     headers: { "Cache-Control": "no-store", ...headers },
   });
+
+const sources: TranslationSource[] = ["fr", "ja"];
 
 const cancelled = () =>
   new Response(null, { status: 499, headers: { "Cache-Control": "no-store" } });
@@ -50,7 +53,7 @@ export const POST = async (request: Request) => {
   }
   const { text, source = "fr" } = body as { text?: unknown; source?: unknown };
   if (typeof text !== "string" || !text.trim()) {
-    return json({ error: "Enter French text first." }, 400);
+    return json({ error: "Enter text first." }, 400);
   }
   const normalizedText = text.trim();
   if (normalizedText.length > maxChars) {
@@ -59,7 +62,7 @@ export const POST = async (request: Request) => {
       400,
     );
   }
-  if (source !== "fr") {
+  if (!sources.includes(source as TranslationSource)) {
     return json({ error: "This language is not supported yet." }, 400);
   }
   const apiKey = process.env.OPENAI_API_KEY?.trim();
@@ -72,6 +75,7 @@ export const POST = async (request: Request) => {
     model: translationModel,
     text: normalizedText,
   });
+  const translationSource = source as TranslationSource;
   const cached = cache.get(key);
   if (cached) {
     return json({ source, ...cached }, 200, { "X-Translation-Cache": "HIT" });
@@ -79,7 +83,7 @@ export const POST = async (request: Request) => {
   try {
     const result = await translateText({
       text: normalizedText,
-      source,
+      source: translationSource,
       apiKey,
       signal: request.signal,
     });
@@ -91,7 +95,7 @@ export const POST = async (request: Request) => {
       cache.delete(oldest);
     }
     cache.set(key, result);
-    return json({ source, zh: result.zh, en: result.en }, 200, {
+    return json({ source, ...result }, 200, {
       "X-Translation-Cache": "MISS",
     });
   } catch (error) {

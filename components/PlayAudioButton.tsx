@@ -8,6 +8,9 @@ import { useSpeechPlayback } from "@/components/useSpeechPlayback";
 
 type PlayAudioButtonProps = {
   accessToken: string;
+  language: "fr" | "ja";
+  /** Shown when Read aloud is pressed with no text. */
+  emptyMessage: string;
   onAccessError: (status: number) => void;
   onPlaybackStart?: (text: string) => void;
   text: string;
@@ -21,6 +24,8 @@ type PlayAudioButtonProps = {
 
 export const PlayAudioButton = ({
   accessToken,
+  language,
+  emptyMessage,
   onAccessError,
   text,
   voiceId,
@@ -47,14 +52,14 @@ export const PlayAudioButton = ({
       return;
     }
     if (!text.trim()) {
-      onStatusChange?.("error", "Enter a French word or sentence first.");
+      onStatusChange?.("error", emptyMessage);
       return;
     }
     if (!voiceId || !voiceName) {
       onStatusChange?.("error", "Choose a voice first.");
       return;
     }
-    void play({ text: text.trim(), voiceId }, voiceName);
+    void play({ text: text.trim(), voiceId, language }, voiceName);
   };
   return (
     <button

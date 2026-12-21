@@ -6,7 +6,6 @@ import { loadTs } from "./load-ts.mjs";
 
 const { TranslationResult, TranslationPreview, TranslationPlaceholder } =
   loadTs("../components/TranslationPreview.tsx", {
-    "@/lib/translation-client": { createTranslationLoader: () => ({}) },
     "@/components/ui/Button": loadTs("../components/ui/Button.tsx"),
   });
 const render = (state, language = "zh") =>
@@ -63,15 +62,16 @@ test("errors are alerts with a Try again button", () => {
 const renderPreview = (props) =>
   renderToStaticMarkup(
     createElement(TranslationPreview, {
-      text: "Merci",
-      accessToken: "token",
-      disabled: false,
+      active: true,
+      state: { status: "idle" },
+      onRetry: () => {},
       ...props,
     }),
   );
 
 test("the card shows from the start, with a placeholder before any text", () => {
-  for (const props of [{ text: "   " }, { disabled: true }]) {
+  // useTranslation reports inactive for blank text or missing access.
+  for (const props of [{ active: false }]) {
     const html = renderPreview(props);
     assert.match(html, /<h2[^>]*>.*Translate<\/h2>/s);
     assert.match(html, /role="group" aria-label="Translation language"/);

@@ -1,4 +1,7 @@
-export type Reading = { text: string; playedAt: number };
+import type { ReadingLanguage } from "./reading-language";
+
+/** language is stored only for Japanese; entries without it are French. */
+export type Reading = { text: string; playedAt: number; language?: "ja" };
 export const HISTORY_KEY = "french-aloud:readings:v1";
 
 export function parseReadings(value: string | null): Reading[] {
@@ -23,7 +26,13 @@ export function parseReadings(value: string | null): Reading[] {
           index,
       )
       .slice(0, 10)
-      .map((entry) => ({ text: entry.text.trim(), playedAt: entry.playedAt }));
+      .map((entry) => ({
+        text: entry.text.trim(),
+        playedAt: entry.playedAt,
+        ...((entry as { language?: unknown }).language === "ja"
+          ? { language: "ja" as const }
+          : {}),
+      }));
   } catch {
     return [];
   }
@@ -33,11 +42,12 @@ export function addReading(
   entries: Reading[],
   text: string,
   playedAt = Date.now(),
+  language: ReadingLanguage = "fr",
 ): Reading[] {
   const clean = text.trim();
   if (!clean || clean.length > 5000) return entries;
   return [
-    { text: clean, playedAt },
+    { text: clean, playedAt, ...(language === "ja" ? { language } : {}) },
     ...entries.filter((entry) => entry.text !== clean),
   ].slice(0, 10);
 }

@@ -4,6 +4,8 @@ export const speechFormat = "mp3_44100_128";
 
 type StreamOptions = {
   text: string;
+  /** ISO 639-1 code of the text, such as "fr" or "ja". */
+  languageCode?: string;
   voiceId: string;
   apiKey: string;
   signal: AbortSignal;
@@ -14,6 +16,7 @@ type StreamOptions = {
 // NDJSON can carry provider errors even after response headers have been sent.
 export function createSpeechStream({
   text,
+  languageCode = "fr",
   voiceId,
   apiKey,
   signal,
@@ -60,7 +63,7 @@ export function createSpeechStream({
         const params = new URLSearchParams({
           model_id: speechModel,
           output_format: speechFormat,
-          language_code: "fr",
+          language_code: languageCode,
         });
         socket = createSocket(
           `wss://api.elevenlabs.io/v1/text-to-dialogue/stream-input?${params}`,

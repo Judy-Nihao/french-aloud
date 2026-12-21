@@ -35,13 +35,21 @@ export const POST = async (req: NextRequest) => {
     text,
     voiceId: requestedVoiceId,
     voice = "female",
+    language = "fr",
   } = body as {
     text?: unknown;
     voiceId?: unknown;
     voice?: unknown;
+    language?: unknown;
   };
   if (typeof text !== "string" || !text.trim()) {
-    return jsonError({ error: "Enter French text first." }, { status: 400 });
+    return jsonError({ error: "Enter text first." }, { status: 400 });
+  }
+  if (language !== "fr" && language !== "ja") {
+    return jsonError(
+      { error: "This language is not supported." },
+      { status: 400 },
+    );
   }
   if (text.trim().length > 5_000) {
     return jsonError(
@@ -85,6 +93,7 @@ export const POST = async (req: NextRequest) => {
   const normalizedText = text.trim();
   const key = JSON.stringify({
     text: normalizedText,
+    language,
     voiceId,
     model: speechModel,
     voiceSettings,
@@ -99,6 +108,7 @@ export const POST = async (req: NextRequest) => {
   if (cached) return new Response(new Uint8Array(cached), { headers });
   const source = createSpeechStream({
     text: normalizedText,
+    languageCode: language,
     voiceId,
     apiKey,
     signal: req.signal,
