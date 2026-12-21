@@ -46,10 +46,10 @@ export const TranslationResult = ({
         {/* Two bars sit where two 30 px text lines would, so the result replaces them in place. */}
         <div
           aria-hidden="true"
-          className="flex animate-pulse flex-col gap-3 py-2 motion-reduce:animate-none"
+          className="flex animate-pulse flex-col gap-3.5 py-2 motion-reduce:animate-none"
         >
-          <div className="h-4 w-11/12 rounded-full bg-border" />
-          <div className="h-4 w-2/3 rounded-full bg-border" />
+          <div className="h-4 w-11/12 rounded-full bg-ink/10" />
+          <div className="h-4 w-3/5 rounded-full bg-ink/10" />
         </div>
       </div>
     );
@@ -130,11 +130,12 @@ export const TranslationPreview = ({
           <Languages className="h-4 w-4" aria-hidden="true" />
           Translate
         </h2>
-        {/* 12 px outer radius, 2 px padding + 1 px border: inner 8 px is the nearest built-in to the concentric 9 px. */}
+        {/* 32 px tall: buttons stretch to 26 px inside the 1 px border and 2 px padding.
+            12 px outer radius minus 3 px inset is 9 px; 8 px is the nearest built-in. */}
         <div
           role="group"
           aria-label="Translation language"
-          className="inline-flex gap-0.5 rounded-control border border-border-control bg-surface p-0.5"
+          className="inline-flex h-8 gap-0.5 rounded-control border border-border-control bg-surface p-0.5"
         >
           {targetLanguages.map((option) => {
             const selected = option.value === language;
@@ -143,7 +144,7 @@ export const TranslationPreview = ({
                 key={option.value}
                 type="button"
                 aria-pressed={selected}
-                className={`min-h-11 min-w-12 cursor-pointer rounded-lg text-sm transition-[color,background-color] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 motion-reduce:transition-none ${
+                className={`min-w-10 cursor-pointer rounded-lg px-2.5 text-sm transition-[color,background-color] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 motion-reduce:transition-none ${
                   selected
                     ? "bg-ink font-semibold text-surface"
                     : "font-medium text-secondary hover:bg-hover hover:text-ink"
