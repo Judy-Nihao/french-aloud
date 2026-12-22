@@ -9,6 +9,7 @@ import { StatusToast, type StatusToastMessage } from "@/components/StatusToast";
 import { SpeechSpeedControl } from "@/components/SpeechSpeedControl";
 import { Button } from "@/components/ui/Button";
 import { CopyTextButton } from "@/components/CopyTextButton";
+import { PasteTextButton } from "@/components/PasteTextButton";
 import { RecentReadings } from "@/components/RecentReadings";
 import { TranslationPreview } from "@/components/TranslationPreview";
 import { FuriganaCard } from "@/components/FuriganaCard";
@@ -206,20 +207,30 @@ export const FrenchReader = () => {
                   setText(event.currentTarget.value.trim());
                 }}
               />
-              <div className="mt-2 flex flex-wrap items-center justify-end gap-1">
-                <CopyTextButton key={editorContentKey} text={text} />
-                <Button
-                  disabled={!text}
-                  onClick={() => {
-                    setText("");
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
+                {/* Paste replaces the whole text and leaves the keyboard closed. */}
+                <PasteTextButton
+                  onPaste={(pastedText) => {
+                    setText(pastedText);
                     setStatus(null);
                     setCacheStatus(null);
-                    editorRef.current?.focus();
                   }}
-                >
-                  <Eraser className="size-3.5" aria-hidden="true" />
-                  Clear
-                </Button>
+                />
+                <div className="ml-auto flex items-center gap-1">
+                  <CopyTextButton key={editorContentKey} text={text} />
+                  <Button
+                    disabled={!text}
+                    onClick={() => {
+                      setText("");
+                      setStatus(null);
+                      setCacheStatus(null);
+                      editorRef.current?.focus();
+                    }}
+                  >
+                    <Eraser className="size-3.5" aria-hidden="true" />
+                    Clear
+                  </Button>
+                </div>
               </div>
             </div>
             {access.loaded && !access.allowed ? (
