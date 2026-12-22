@@ -9,22 +9,21 @@ export const readingLanguages = {
     name: "Français",
     flag: "🇫🇷",
     textLabel: "French text",
-    emptyMessage: "Enter a French word or sentence first.",
+    placeholder: "Saisissez un texte en français",
   },
   ja: {
     name: "日本語",
     flag: "🇯🇵",
     textLabel: "Japanese text",
-    emptyMessage: "Enter a Japanese word or sentence first.",
+    placeholder: "日本語を入力してください",
   },
 } as const satisfies Record<ReadingLanguage, object>;
 
 /**
  * The sample sentence for each language. The editor opens with it as real,
- * editable text and also uses it as the placeholder; while the editor is
- * empty the cards and Listen use it. Its translation
- * and furigana are fixed here, so opening the page sends no translation
- * request.
+ * editable text; once cleared, the editor is simply empty and shows the
+ * language's placeholder. Its translation and furigana are fixed here, so
+ * opening the page sends no translation request.
  */
 export const samples = {
   fr: {
@@ -51,10 +50,6 @@ export const samples = {
   ReadingLanguage,
   { text: string; translation: Translation }
 >;
-
-/** What the cards and Listen use: the typed text, or the sample. */
-export const effectiveText = (text: string, language: ReadingLanguage) =>
-  text.trim() || samples[language].text;
 
 /** Switching language: an untouched sample becomes the new language's sample. */
 export const textAfterSwitch = (

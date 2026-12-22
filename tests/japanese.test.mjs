@@ -380,7 +380,7 @@ test("translation is inactive for blank text or without access", () => {
 
 // ---- sample sentences (Master UI entry, 2026-12-22) ------------------------
 
-const { samples, effectiveText, sampleTranslation, textAfterSwitch } = loadTs(
+const { samples, sampleTranslation, textAfterSwitch } = loadTs(
   "../lib/reading-language.ts",
 );
 
@@ -398,10 +398,32 @@ test("an untouched sample swaps to the other language's sample; anything else st
   assert.equal(textAfterSwitch(samples.ja.text, "fr", "ja"), samples.ja.text);
 });
 
-test("an empty editor reads and translates the sample of its language", () => {
-  assert.equal(effectiveText("", "fr"), samples.fr.text);
-  assert.equal(effectiveText("  \n ", "ja"), samples.ja.text);
-  assert.equal(effectiveText(" Merci ", "fr"), "Merci");
+test("the placeholder is a plain prompt, not the sample sentence", () => {
+  // Design note (2026-12-22): the sample is real text; an emptied editor shows
+  // a different, ordinary prompt.
+  assert.equal(
+    readingLanguages.fr.placeholder,
+    "Saisissez un texte en français",
+  );
+  assert.equal(readingLanguages.ja.placeholder, "日本語を入力してください");
+  for (const language of ["fr", "ja"])
+    assert.notEqual(
+      readingLanguages[language].placeholder,
+      samples[language].text,
+    );
+});
+
+test("an emptied editor leaves the cards empty instead of falling back to the sample", () => {
+  for (const source of ["fr", "ja"]) {
+    const result = translationFor({
+      text: "",
+      source,
+      accessToken: "token",
+      disabled: false,
+    });
+    assert.equal(result.active, false);
+    assert.equal(result.state.status, "idle");
+  }
 });
 
 test("the sample translation is fixed, and its furigana rebuilds the sentence", () => {

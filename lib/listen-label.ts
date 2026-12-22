@@ -7,3 +7,17 @@ export const listenLabel = (state: PlaybackState) => {
     return { text: "Listening…", ariaLabel: "Listening, press to stop" };
   return { text: "Listen", ariaLabel: undefined };
 };
+
+/**
+ * Listen needs text and access. While loading or playing the same button
+ * cancels or stops, so it stays usable then.
+ */
+export const listenDisabled = ({
+  text,
+  blocked,
+  busy,
+}: {
+  text: string;
+  blocked: boolean;
+  busy: boolean;
+}) => !busy && (blocked || !text.trim());

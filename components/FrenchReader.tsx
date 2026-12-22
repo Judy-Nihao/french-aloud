@@ -16,7 +16,6 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/components/useTranslation";
 import {
   LANGUAGE_KEY,
-  effectiveText,
   parseReadingLanguage,
   samples,
   textAfterSwitch,
@@ -82,9 +81,8 @@ export const FrenchReader = () => {
   };
   const languageCopy = readingLanguages[language];
   // Empty editor: the cards and Listen use the sample sentence.
-  const readingText = effectiveText(text, language);
   const translation = useTranslation({
-    text: readingText,
+    text,
     source: language,
     accessToken: access.token,
     disabled: !access.allowed,
@@ -174,7 +172,7 @@ export const FrenchReader = () => {
                 lang={language}
                 id="french-text"
                 className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-control bg-tray px-3 py-1.25 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
-                placeholder={samples[language].text}
+                placeholder={languageCopy.placeholder}
                 rows={3}
                 value={text}
                 onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -230,11 +228,10 @@ export const FrenchReader = () => {
             <PlayAudioButton
               key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
               language={language}
-              emptyMessage={languageCopy.emptyMessage}
               accessToken={access.token}
               disabled={!access.allowed}
               onAccessError={access.onAccessError}
-              text={readingText}
+              text={text}
               voiceId={selectedVoice?.id ?? null}
               voiceName={selectedVoice?.name ?? null}
               speed={speed}
