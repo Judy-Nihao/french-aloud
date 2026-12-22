@@ -1,5 +1,6 @@
 import { Geist, Plus_Jakarta_Sans } from "next/font/google";
 import type { Metadata } from "next";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const headingFont = Plus_Jakarta_Sans({
@@ -19,8 +20,8 @@ const bodyFont = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "French Aloud",
-  description: "Listen to French phrases with natural-sounding voices.",
+  title: site.name,
+  description: site.description,
 };
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => {
