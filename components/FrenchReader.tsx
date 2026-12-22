@@ -12,7 +12,7 @@ import { CopyTextButton } from "@/components/CopyTextButton";
 import { RecentReadings } from "@/components/RecentReadings";
 import { TranslationPreview } from "@/components/TranslationPreview";
 import { FuriganaCard } from "@/components/FuriganaCard";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/components/useTranslation";
 import {
   LANGUAGE_KEY,
@@ -31,13 +31,6 @@ import {
 
 import { voices, defaultVoiceId } from "@/lib/voices";
 import { VoiceCard } from "@/components/VoiceCard";
-
-const languageOptions = (["fr", "ja"] as const).map((value) => ({
-  value,
-  label: readingLanguages[value].short,
-  name: readingLanguages[value].name,
-  lang: value,
-}));
 
 export const FrenchReader = () => {
   const editorRef = useRef<HTMLTextAreaElement>(null);
@@ -119,7 +112,7 @@ export const FrenchReader = () => {
       <header>
         <nav
           aria-label="App"
-          className="flex h-8 items-center justify-between gap-3"
+          className="flex h-8 items-center justify-between gap-3 px-1.5 md:px-0"
         >
           <button
             type="button"
@@ -139,13 +132,6 @@ export const FrenchReader = () => {
             )}
           </button>
           <div className="flex items-center gap-2">
-            <SegmentedControl
-              name="reading-language"
-              label="Language"
-              options={languageOptions}
-              value={language}
-              onChange={changeLanguage}
-            />
             <RecentReadings
               readings={readings}
               storageError={storageError}
@@ -167,9 +153,10 @@ export const FrenchReader = () => {
             />
           </div>
         </nav>
-        <h1 className="mt-8 mb-4 ml-1.5 font-heading text-2xl/7.5 font-bold tracking-tight text-strong italic md:ml-0">
-          {languageCopy.title}
-        </h1>
+        {/* Above the editor so the open language list overlaps it. */}
+        <div className="relative z-10 mx-1.5 mt-8 mb-4 md:mx-0">
+          <LanguageSwitcher value={language} onChange={changeLanguage} />
+        </div>
       </header>
       <AccessSettings access={access} />
       <section id="reading-panel" aria-label="Reading" hidden={access.open}>

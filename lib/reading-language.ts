@@ -6,17 +6,14 @@ export const LANGUAGE_KEY = "french-aloud:language:v1";
 
 export const readingLanguages = {
   fr: {
-    title: "French Aloud",
     name: "Français",
-    /** Label in the FR｜日 switch. */
-    short: "FR",
+    flag: "🇫🇷",
     textLabel: "French text",
     emptyMessage: "Enter a French word or sentence first.",
   },
   ja: {
-    title: "Japanese Aloud",
     name: "日本語",
-    short: "日",
+    flag: "🇯🇵",
     textLabel: "Japanese text",
     emptyMessage: "Enter a Japanese word or sentence first.",
   },

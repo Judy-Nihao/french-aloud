@@ -324,8 +324,8 @@ test("a saved language is restored, and anything else falls back to French", () 
   assert.equal(parseReadingLanguage("ja"), "ja");
   for (const value of ["fr", null, "", "de", "JA"])
     assert.equal(parseReadingLanguage(value), "fr");
-  assert.equal(readingLanguages.ja.title, "Japanese Aloud");
-  assert.equal(readingLanguages.fr.title, "French Aloud");
+  assert.equal(readingLanguages.ja.name, "日本語");
+  assert.equal(readingLanguages.fr.name, "Français");
 });
 
 test("history remembers Japanese readings and keeps old French entries as they are", () => {

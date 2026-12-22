@@ -4,8 +4,9 @@ import "./globals.css";
 
 const headingFont = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  // Upright bold for the language name in the title switch.
   weight: "700",
-  style: "italic",
+  style: "normal",
   display: "swap",
   variable: "--font-plus-jakarta-sans",
 });

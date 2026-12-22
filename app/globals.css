@@ -3,7 +3,13 @@
 /* Shared visual values. Keep component layout in Tailwind className. */
 /* Master UI (2026-12-22 design). Values measured from the rendered boards. */
 @theme inline {
-  --font-heading: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  /* Title switch: Latin from Plus Jakarta Sans, 日本語 from a Japanese gothic. */
+  --font-heading:
+    var(--font-plus-jakarta-sans), "Hiragino Sans", "Noto Sans JP", "Yu Gothic",
+    system-ui, sans-serif;
+  /* Flags in the language switch render as color emoji everywhere. */
+  --font-emoji:
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   --font-sans: var(--font-geist), system-ui, sans-serif;
   /* Geist is variable: body copy reads at 350, buttons and badges at 460. */
   --font-weight-book: 350;
@@ -144,6 +150,18 @@ body {
 
 @utility focus-ring {
   @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+}
+
+/* Lime marker under the language name: covers 64% to 92% of the line box.
+   A two-stop band gradient has no Tailwind utility. */
+@utility highlight {
+  padding-inline: 2px;
+  background: linear-gradient(
+    transparent 64%,
+    var(--color-accent) 64%,
+    var(--color-accent) 92%,
+    transparent 92%
+  );
 }
 
 /* Small button: Copy, Clear, Recent readings and the Settings square. */
