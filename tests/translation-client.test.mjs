@@ -137,8 +137,8 @@ const setup = (t, options) => {
   return { calls, states, loader, last: () => states.at(-1) };
 };
 
-test("sends at once, with no typing pause, since Listen asks for it", async (t) => {
-  // Before 2026-12-23 the loader waited for a 0.6 s typing pause; Listen now
+test("sends at once, with no typing pause, since Play asks for it", async (t) => {
+  // Before 2026-12-23 the loader waited for a 0.6 s typing pause; Play now
   // decides when to translate, so the request leaves immediately.
   const { calls, loader, last } = setup(t);
   loader.load("Bonjour", "token");

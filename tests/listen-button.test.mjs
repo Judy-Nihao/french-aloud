@@ -4,9 +4,9 @@ import { loadTs } from "./load-ts.mjs";
 
 const { listenLabel, listenDisabled } = loadTs("../lib/listen-label.ts");
 
-test("the main button reads Listen, Cancel while loading and Listening… while playing", () => {
+test("the main button reads Play, Cancel while loading and Playing… while playing", () => {
   assert.deepEqual(listenLabel("idle"), {
-    text: "Listen",
+    text: "Play",
     ariaLabel: undefined,
   });
   assert.deepEqual(listenLabel("loading"), {
@@ -14,12 +14,12 @@ test("the main button reads Listen, Cancel while loading and Listening… while 
     ariaLabel: undefined,
   });
   assert.deepEqual(listenLabel("playing"), {
-    text: "Listening…",
-    ariaLabel: "Listening, press to stop",
+    text: "Playing…",
+    ariaLabel: "Playing, press to stop",
   });
 });
 
-test("Listen is off for empty text or missing access, but Cancel always works", () => {
+test("Play is off for empty text or missing access, but Cancel always works", () => {
   assert.equal(
     listenDisabled({ text: "Merci", blocked: false, busy: false }),
     false,

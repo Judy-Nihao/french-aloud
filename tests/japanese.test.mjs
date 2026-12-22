@@ -319,9 +319,31 @@ test("the furigana card puts readings over kanji only, escaped", () => {
   assert.match(html, /&lt;b&gt;/);
 });
 
+test("the furigana hint follows the 中／EN choice of the Translate card", () => {
+  const hint = (language) =>
+    renderCard({ active: false, state: { status: "idle" }, language });
+  assert.match(hint("zh"), /lang="zh-Hant-TW"[^>]*>按下 Play 顯示假名讀音。</);
+  assert.match(hint("en"), /lang="en"[^>]*>Press Play to see furigana\.</);
+});
+
+test("the furigana failure note follows the 中／EN choice too", () => {
+  const note = (language) =>
+    renderCard({
+      active: true,
+      state: { status: "error", text: sentence, message: "x" },
+      language,
+    });
+  assert.match(note("zh"), /lang="zh-Hant-TW"[^>]*>無法顯示假名讀音。</);
+  assert.match(note("en"), /lang="en"[^>]*>Furigana is unavailable\.</);
+});
+
 test("the furigana card shows a hint, a skeleton or a short failure note", () => {
-  const idle = renderCard({ active: false, state: { status: "idle" } });
-  assert.match(idle, /Press Listen to see furigana\./);
+  const idle = renderCard({
+    active: false,
+    state: { status: "idle" },
+    language: "en",
+  });
+  assert.match(idle, /lang="en"[^>]*>Press Play to see furigana\.</);
   const loading = renderCard({
     active: true,
     state: { status: "loading", text: sentence },
@@ -333,9 +355,10 @@ test("the furigana card shows a hint, a skeleton or a short failure note", () =>
   const failed = renderCard({
     active: true,
     state: { status: "error", text: sentence, message: "x" },
+    language: "en",
   });
   // The Translate card below owns the alert and Try again.
-  assert.match(failed, /Furigana is unavailable/);
+  assert.match(failed, /lang="en"[^>]*>Furigana is unavailable\.</);
   assert.doesNotMatch(failed, /role="alert"|<button/);
 });
 

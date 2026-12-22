@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Languages, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { HeadingSpinner, SkeletonLines } from "@/components/ui/Loading";
@@ -66,8 +65,8 @@ const placeholders: Record<
   TranslationLanguage,
   { lang: string; text: string }
 > = {
-  zh: { lang: "zh-Hant-TW", text: "按下 Listen 開始翻譯。" },
-  en: { lang: "en", text: "Press Listen to translate." },
+  zh: { lang: "zh-Hant-TW", text: "按下 Play 開始翻譯。" },
+  en: { lang: "en", text: "Press Play to translate." },
 };
 
 export const TranslationPlaceholder = ({
@@ -77,7 +76,7 @@ export const TranslationPlaceholder = ({
 }) => {
   const { lang, text } = placeholders[language];
   return (
-    <p lang={lang} className="text-sm/5.25 text-muted">
+    <p lang={lang} className="text-base/relaxed text-muted">
       {text}
     </p>
   );
@@ -90,10 +89,13 @@ type PreviewProps = {
   active: boolean;
   state: TranslationState;
   onRetry: () => void;
+  /** 中／EN choice, kept by the reader so the furigana hint can follow it. */
+  language: TranslationLanguage;
+  onLanguageChange: (language: TranslationLanguage) => void;
 };
 
 /**
- * Translation card below Listen. It is always shown; while inactive it
+ * Translation card below Play. It is always shown; while inactive it
  * shows a placeholder. One request returns both languages (see
  * useTranslation), so switching 中／EN never refetches.
  */
@@ -102,8 +104,9 @@ export const TranslationPreview = ({
   active,
   state,
   onRetry,
+  language,
+  onLanguageChange,
 }: PreviewProps) => {
-  const [language, setLanguage] = useState<TranslationLanguage>("zh");
   const loading =
     active && state.status !== "success" && state.status !== "error";
 
@@ -129,7 +132,7 @@ export const TranslationPreview = ({
           label="Translation language"
           options={targetLanguages}
           value={language}
-          onChange={setLanguage}
+          onChange={onLanguageChange}
         />
       </div>
       <div className="mt-3" aria-live="polite">

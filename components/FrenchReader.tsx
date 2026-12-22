@@ -30,6 +30,7 @@ import {
   type Reading,
 } from "@/lib/reading-history";
 
+import type { TranslationLanguage } from "@/lib/translation-client";
 import { listenedKey, translationTarget } from "@/lib/translation-target";
 import { voices, defaultVoiceId } from "@/lib/voices";
 import { VoiceCard } from "@/components/VoiceCard";
@@ -82,8 +83,11 @@ export const FrenchReader = () => {
     }
   };
   const languageCopy = readingLanguages[language];
-  // Empty editor: the cards and Listen use the sample sentence.
-  // Texts the user pressed Listen for; only these (and the sample) translate.
+  // Empty editor: the cards and Play use the sample sentence.
+  // 中／EN of the Translate card; the furigana hint follows it.
+  const [translationLanguage, setTranslationLanguage] =
+    useState<TranslationLanguage>("zh");
+  // Texts the user pressed Play for; only these (and the sample) translate.
   const [listened, setListened] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -280,6 +284,7 @@ export const FrenchReader = () => {
               <FuriganaCard
                 active={translation.active}
                 state={translation.state}
+                language={translationLanguage}
               />
             ) : null}
 
@@ -288,6 +293,8 @@ export const FrenchReader = () => {
               active={translation.active}
               state={translation.state}
               onRetry={translation.retry}
+              language={translationLanguage}
+              onLanguageChange={setTranslationLanguage}
             />
           </div>
 

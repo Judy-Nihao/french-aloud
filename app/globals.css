@@ -14,7 +14,7 @@
   /* Geist is variable: body copy reads at 350, buttons and badges at 460. */
   --font-weight-book: 350;
   --font-weight-control: 460;
-  /* 13 px meta copy (headings of cards, notes), 15 px Listen label, 11.5 px slider marks and count badge. */
+  /* 13 px meta copy (headings of cards, notes), 15 px Play label, 11.5 px slider marks and count badge. */
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.45;
   --text-title: 0.9375rem;
@@ -47,11 +47,11 @@
   /* Hairline contours, from the 0.22 ink at low alpha. */
   --color-contour: oklch(0.22 0.002 265 / 0.12);
   --color-tick: oklch(0.22 0.002 265 / 0.32);
-  /* Listen: dark ink gradient. */
+  /* Play: dark ink gradient. */
   --color-primary: oklch(0.31 0.0026 265);
   --color-primary-end: oklch(0.205 0.003 265);
   --color-on-primary: oklch(0.986 0.0008 265);
-  /* Lime accent: hovered, pressed and busy Listen; slider fill. */
+  /* Lime accent: hovered, pressed and busy Play; slider fill. */
   --color-accent: #c6f24a;
   --color-accent-active: #b5e336;
   --color-on-accent: #1c1c1c;
@@ -93,7 +93,7 @@
     inset 0 -1px 2px -1px oklch(0 0 0 / 0.5), 0 0 0 0.5px oklch(0.15 0.003 265),
     0 1px 2px -1px oklch(0.18 0 0 / 0.3), 0 2px 4px -2px oklch(0.18 0 0 / 0.2),
     0 4px 8px -4px oklch(0.18 0 0 / 0.14);
-  /* Lime Listen edge. */
+  /* Lime Play edge. */
   --shadow-accent: inset 0 0 0 1px oklch(0.8 0.17 125 / 0.5);
   /* Voice category chips: 0.5 px inner hairline in the category color. */
   --shadow-female-chip: inset 0 0 0 0.5px oklch(0.55 0.1781 36.7 / 0.3);
@@ -188,7 +188,7 @@ body {
   animation: status-toast-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Listen while playing: Audio Lines bars scale on staggered delays. */
+/* Play while playing: Audio Lines bars scale on staggered delays. */
 @keyframes audio-line {
   0%,
   100% {

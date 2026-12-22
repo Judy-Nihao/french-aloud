@@ -117,7 +117,7 @@ type LoaderOptions = {
 
 /**
  * Owns the translation lifecycle for one editor. It is given text only when
- * Listen asks for it, so it sends at once; it keeps a single active request, ignores late answers after a newer text or
+ * Play asks for it, so it sends at once; it keeps a single active request, ignores late answers after a newer text or
  * cancel, caches successes, and retries only on demand.
  */
 export const createTranslationLoader = ({

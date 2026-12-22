@@ -1,15 +1,33 @@
 import { Fragment } from "react";
 import { HeadingSpinner, SkeletonLines } from "@/components/ui/Loading";
-import type { TranslationState } from "@/lib/translation-client";
+import type {
+  TranslationLanguage,
+  TranslationState,
+} from "@/lib/translation-client";
 
 type FuriganaCardProps = {
   /** True when there is Japanese text and translation is allowed. */
   active: boolean;
   /** Shared with the Translate card: one request returns both. */
   state: TranslationState;
+  /** The Translate card's 中／EN choice; the hint follows it. */
+  language: TranslationLanguage;
 };
 
 const hint = "text-sm/5.25 text-muted";
+// Same size as the translation text it stands in for.
+const playHint = "text-base/relaxed text-muted";
+
+const playHints: Record<TranslationLanguage, { lang: string; text: string }> = {
+  zh: { lang: "zh-Hant-TW", text: "按下 Play 顯示假名讀音。" },
+  en: { lang: "en", text: "Press Play to see furigana." },
+};
+
+const unavailable: Record<TranslationLanguage, { lang: string; text: string }> =
+  {
+    zh: { lang: "zh-Hant-TW", text: "無法顯示假名讀音。" },
+    en: { lang: "en", text: "Furigana is unavailable." },
+  };
 
 const isLoading = ({ active, state }: FuriganaCardProps) =>
   active &&
@@ -17,12 +35,24 @@ const isLoading = ({ active, state }: FuriganaCardProps) =>
     (state.status === "success" && !state.translation.segments));
 
 const FuriganaBody = (props: FuriganaCardProps) => {
-  const { active, state } = props;
-  if (!active || state.status === "idle")
-    return <p className={hint}>Press Listen to see furigana.</p>;
+  const { active, state, language } = props;
+  if (!active || state.status === "idle") {
+    const { lang, text } = playHints[language];
+    return (
+      <p lang={lang} className={playHint}>
+        {text}
+      </p>
+    );
+  }
   // The Translate card below shows the error and its Try again button.
-  if (state.status === "error")
-    return <p className={hint}>Furigana is unavailable.</p>;
+  if (state.status === "error") {
+    const { lang, text } = unavailable[language];
+    return (
+      <p lang={lang} className={hint}>
+        {text}
+      </p>
+    );
+  }
   if (isLoading(props) || state.status !== "success")
     return (
       <div>
