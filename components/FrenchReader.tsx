@@ -366,11 +366,7 @@ export const FrenchReader = () => {
 
             <div aria-live="polite">
               {cacheStatus ? (
-                <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-2.5 py-1 font-medium text-control-muted md:text-xs">
-                  <span
-                    className="h-1.5 w-1.5 rounded-full bg-control-dot"
-                    aria-hidden="true"
-                  />
+                <p className="mt-3 font-medium text-control-muted md:text-xs">
                   API ·{" "}
                   {cacheStatus === "hit"
                     ? "Cached audio"

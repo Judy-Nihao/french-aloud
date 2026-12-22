@@ -40,7 +40,6 @@
   --color-control-body: var(--color-body);
   --color-control-strong: var(--color-strong);
   --color-control-ink: var(--color-ink);
-  --color-control-dot: var(--color-muted);
   /* Lime: Recent readings tab and the playing Read aloud button. */
   --color-tab: #c6f24a;
   --color-tab-hover: #b9e43c;
