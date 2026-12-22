@@ -158,9 +158,10 @@ export const FrenchReader = () => {
                     ),
                   )
                 }
-                onRestore={(savedText, savedLanguage) => {
+                onRestore={(savedText) => {
+                  // Restoring fills the editor only; the reading language
+                  // stays the one the user chose.
                   access.setOpen(false);
-                  if (savedLanguage !== language) changeLanguage(savedLanguage);
                   setText(savedText);
                   setStatus(null);
                   setCacheStatus(null);

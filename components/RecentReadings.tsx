@@ -4,7 +4,6 @@ import { Drawer } from "@base-ui/react/drawer";
 import { useEffect, useState } from "react";
 import { History, X } from "lucide-react";
 import type { Reading } from "@/lib/reading-history";
-import type { ReadingLanguage } from "@/lib/reading-language";
 
 export const RecentReadings = ({
   readings,
@@ -14,7 +13,7 @@ export const RecentReadings = ({
   selectedText,
 }: {
   readings: Reading[];
-  onRestore: (text: string, language: ReadingLanguage) => void;
+  onRestore: (text: string) => void;
   onRemove: (text: string) => void;
   selectedText: string;
   storageError: boolean;
@@ -114,7 +113,7 @@ export const RecentReadings = ({
                           type="button"
                           aria-pressed={selected}
                           onClick={() => {
-                            onRestore(reading.text, reading.language ?? "fr");
+                            onRestore(reading.text);
                             setOpen(false);
                           }}
                           className="w-full cursor-pointer rounded-2xl raised p-4 pr-14 text-left text-body focus-ring transition-[background-color,box-shadow] duration-150 hover:shadow-raised-hover aria-pressed:bg-tray aria-pressed:bg-none aria-pressed:text-strong aria-pressed:shadow-pressed motion-reduce:transition-none"
