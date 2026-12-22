@@ -8,9 +8,9 @@
   /* Geist is variable: body copy reads at 350, buttons and badges at 460. */
   --font-weight-book: 350;
   --font-weight-control: 460;
-  /* 13 px secondary copy, 15 px Read aloud label, 11.5 px slider marks and count badge. */
-  --text-secondary: 0.8125rem;
-  --text-secondary--line-height: 1.45;
+  /* 13 px meta copy (headings of cards, notes), 15 px Read aloud label, 11.5 px slider marks and count badge. */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
   --text-title: 0.9375rem;
   --text-title--line-height: 1.25;
   --text-caption: 0.71875rem;
@@ -275,6 +275,57 @@ body {
   animation-delay: -0.45s;
 }
 
+/* Loading bars: a white sheen sweeps across the tray color. Gradients
+   with background-position animation have no Tailwind utility. */
+@keyframes skeleton-sweep {
+  to {
+    background-position:
+      -50% 0,
+      0 0;
+  }
+}
+
+.skeleton {
+  background:
+    linear-gradient(
+        100deg,
+        transparent 35%,
+        oklch(1 0 0 / 0.75) 50%,
+        transparent 65%
+      )
+      150% 0 / 300% 100% no-repeat,
+    var(--color-tray);
+  animation: skeleton-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.skeleton + .skeleton {
+  animation-delay: 90ms;
+}
+
+/* 12 px ring spinner: a conic fade masked to a 1.5 px ring. */
+@keyframes spinner-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.spinner {
+  background: conic-gradient(
+    from 90deg,
+    oklch(0.486 0.003 265 / 0.12) 0deg,
+    oklch(0.486 0.003 265 / 0.12) 18%,
+    var(--color-muted)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2px),
+    #000 calc(100% - 1.5px),
+    #000 calc(100% - 0.5px),
+    transparent
+  );
+  animation: spinner-turn 0.72s linear infinite;
+}
+
 /* Base UI supplies gesture state; these styles animate it into view. */
 .reading-drawer-popup {
   transition: transform 400ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -320,8 +371,14 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .status-toast,
-  .audio-lines path {
+  .audio-lines path,
+  .skeleton {
     animation: none;
+  }
+
+  /* Slow the spinner instead of freezing it, so loading still reads. */
+  .spinner {
+    animation-duration: 2.4s;
   }
 
   .reading-drawer-popup,

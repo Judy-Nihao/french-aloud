@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { HeadingSpinner, SkeletonLines } from "@/components/ui/Loading";
 import type { TranslationState } from "@/lib/translation-client";
 
 type FuriganaCardProps = {
@@ -8,38 +9,38 @@ type FuriganaCardProps = {
   state: TranslationState;
 };
 
-const hint = "text-lg/7.5 text-placeholder";
+const hint = "text-sm/5.25 text-muted";
 
-const FuriganaBody = ({ active, state }: FuriganaCardProps) => {
+const isLoading = ({ active, state }: FuriganaCardProps) =>
+  active &&
+  (state.status === "loading" ||
+    (state.status === "success" && !state.translation.segments));
+
+const FuriganaBody = (props: FuriganaCardProps) => {
+  const { active, state } = props;
   if (!active || state.status === "idle")
     return <p className={hint}>Furigana will appear here.</p>;
   // The Translate card below shows the error and its Try again button.
   if (state.status === "error")
     return <p className={hint}>Furigana is unavailable.</p>;
-  if (state.status === "loading" || !state.translation.segments)
+  if (isLoading(props) || state.status !== "success")
     return (
       <div>
         <span className="sr-only">Loading furigana…</span>
-        <div
-          aria-hidden="true"
-          className="flex animate-pulse flex-col gap-3.5 py-3 motion-reduce:animate-none"
-        >
-          <div className="h-5 w-11/12 rounded-full bg-ink/10" />
-          <div className="h-5 w-3/5 rounded-full bg-ink/10" />
-        </div>
+        <SkeletonLines />
       </div>
     );
   return (
+    // 18 px with a 2.3 line height (41.4 px); 42 px is the nearest built-in.
     <p
       lang="ja"
-      className="furigana-text font-japanese text-xl/12 tracking-wide wrap-break-word whitespace-pre-wrap text-ink md:text-2xl/14"
+      className="furigana-text font-japanese text-lg/10.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
     >
-      {state.translation.segments.map((segment, index) =>
+      {state.translation.segments?.map((segment, index) =>
         segment.reading ? (
           <ruby key={index}>
             {segment.text}
-            {/* 2 px between the reading and the kanji. */}
-            <rt className="pb-0.5">{segment.reading}</rt>
+            <rt>{segment.reading}</rt>
           </ruby>
         ) : (
           <Fragment key={index}>{segment.text}</Fragment>
@@ -50,28 +51,32 @@ const FuriganaBody = ({ active, state }: FuriganaCardProps) => {
 };
 
 /** Japanese only: the input sentence with readings over its kanji. */
-export const FuriganaCard = (props: FuriganaCardProps) => (
-  <section
-    aria-labelledby="furigana-heading"
-    className="relative mt-6 overflow-hidden rounded-control border border-furigana-border bg-furigana-surface shadow-control"
-  >
-    <div className="absolute inset-y-0 left-0 w-1 bg-ink" aria-hidden="true" />
-    <div className="pt-3.5 pr-5 pl-6">
-      <h2
-        id="furigana-heading"
-        className="inline-flex items-center gap-2 text-sm font-medium text-secondary"
-      >
-        <span
-          aria-hidden="true"
-          className="inline-flex size-5 items-center justify-center rounded-md bg-ink text-xs font-bold text-surface"
+export const FuriganaCard = (props: FuriganaCardProps) => {
+  const loading = isLoading(props);
+  return (
+    <section
+      aria-labelledby="furigana-heading"
+      aria-busy={loading || undefined}
+      className="sheet p-4.5"
+    >
+      <div className="flex items-center gap-2">
+        <h2
+          id="furigana-heading"
+          className="inline-flex items-center gap-1.5 text-meta text-muted"
         >
-          あ
-        </span>
-        Furigana
-      </h2>
-    </div>
-    <div className="pt-4 pr-5 pb-3 pl-6" aria-live="polite">
-      <FuriganaBody {...props} />
-    </div>
-  </section>
-);
+          <span
+            aria-hidden="true"
+            className="inline-flex h-4.5 min-w-5 items-center justify-center rounded-lg bg-strong px-1.25 text-caption font-control text-white"
+          >
+            あ
+          </span>
+          Furigana
+        </h2>
+        {loading ? <HeadingSpinner label="Loading furigana" /> : null}
+      </div>
+      <div className="mt-3" aria-live="polite">
+        <FuriganaBody {...props} />
+      </div>
+    </section>
+  );
+};

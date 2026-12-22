@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Languages, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { HeadingSpinner, SkeletonLines } from "@/components/ui/Loading";
 import {
   SegmentedControl,
   type SegmentedOption,
@@ -31,11 +32,11 @@ export const TranslationResult = ({
   if (state.status === "error") {
     return (
       <div>
-        <p role="alert" className="text-lg/7.5 wrap-break-word text-error">
+        <p role="alert" className="text-sm/5.25 wrap-break-word text-error">
           {state.message}
         </p>
         <Button className="mt-1 -ml-3" onClick={onRetry}>
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          <RotateCcw className="size-3.5" aria-hidden="true" />
           Try again
         </Button>
       </div>
@@ -46,21 +47,14 @@ export const TranslationResult = ({
     return (
       <div>
         <span className="sr-only">Translating…</span>
-        {/* Two bars sit where two 30 px text lines would, so the result replaces them in place. */}
-        <div
-          aria-hidden="true"
-          className="flex animate-pulse flex-col gap-3.5 py-2 motion-reduce:animate-none"
-        >
-          <div className="h-4 w-11/12 rounded-full bg-ink/10" />
-          <div className="h-4 w-3/5 rounded-full bg-ink/10" />
-        </div>
+        <SkeletonLines />
       </div>
     );
   }
   return (
     <p
       lang={language === "zh" ? "zh-Hant-TW" : "en"}
-      className="text-lg/7.5 wrap-break-word text-body"
+      className="text-sm/5.25 wrap-break-word text-strong"
     >
       {state.translation[language]}
     </p>
@@ -82,7 +76,7 @@ export const TranslationPlaceholder = ({
 }) => {
   const { lang, text } = placeholders[language];
   return (
-    <p lang={lang} className="text-lg/7.5 text-placeholder">
+    <p lang={lang} className="text-sm/5.25 text-muted">
       {text}
     </p>
   );
@@ -106,20 +100,26 @@ export const TranslationPreview = ({
   onRetry,
 }: PreviewProps) => {
   const [language, setLanguage] = useState<TranslationLanguage>("zh");
+  const loading =
+    active && state.status !== "success" && state.status !== "error";
 
   return (
     <section
       aria-labelledby="translation-heading"
-      className="mt-6 rounded-control border border-translate-border bg-translate-surface"
+      aria-busy={loading || undefined}
+      className="sheet p-4.5"
     >
-      <div className="flex items-center justify-between gap-3 pt-2 pr-2 pl-4">
-        <h2
-          id="translation-heading"
-          className="inline-flex items-center gap-2 text-sm font-medium text-secondary"
-        >
-          <Languages className="h-4 w-4" aria-hidden="true" />
-          Translate
-        </h2>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <h2
+            id="translation-heading"
+            className="inline-flex items-center gap-1.5 text-meta text-muted"
+          >
+            <Languages className="size-3.5" aria-hidden="true" />
+            Translate
+          </h2>
+          {loading ? <HeadingSpinner label="Translating" /> : null}
+        </div>
         <SegmentedControl
           name="translation-language"
           label="Translation language"
@@ -128,7 +128,7 @@ export const TranslationPreview = ({
           onChange={setLanguage}
         />
       </div>
-      <div className="px-4 pt-2 pb-5" aria-live="polite">
+      <div className="mt-3" aria-live="polite">
         {active ? (
           <TranslationResult
             state={state}

@@ -72,11 +72,11 @@ export const RecentReadings = ({
                     <X className="size-3.5" aria-hidden="true" />
                   </Drawer.Close>
                 </div>
-                <Drawer.Description className="mt-1 text-muted text-secondary">
+                <Drawer.Description className="mt-1 text-meta text-muted">
                   Your last 10 texts, saved in this browser.
                 </Drawer.Description>
                 {storageError && (
-                  <p role="status" className="mt-2 text-muted text-secondary">
+                  <p role="status" className="mt-2 text-meta text-muted">
                     Browser storage is unavailable. History lasts for this visit
                     only.
                   </p>
@@ -84,7 +84,7 @@ export const RecentReadings = ({
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
                 {!readings.length && (
-                  <p className="py-8 text-muted text-secondary">
+                  <p className="py-8 text-meta text-muted">
                     Texts appear here when playback starts.
                   </p>
                 )}

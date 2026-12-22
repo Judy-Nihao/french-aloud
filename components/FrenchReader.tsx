@@ -261,7 +261,7 @@ export const FrenchReader = () => {
               </div>
             </div>
             {access.loaded && !access.allowed ? (
-              <p className="mt-3 px-1.5 text-muted text-secondary">
+              <p className="mt-3 px-1.5 text-meta text-muted">
                 Add an access token in Settings to read aloud and translate.
               </p>
             ) : null}

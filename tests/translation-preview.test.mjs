@@ -7,6 +7,7 @@ import { loadTs } from "./load-ts.mjs";
 const { TranslationResult, TranslationPreview, TranslationPlaceholder } =
   loadTs("../components/TranslationPreview.tsx", {
     "@/components/ui/Button": loadTs("../components/ui/Button.tsx"),
+    "@/components/ui/Loading": loadTs("../components/ui/Loading.tsx"),
     "@/components/ui/SegmentedControl": loadTs(
       "../components/ui/SegmentedControl.tsx",
     ),
@@ -34,8 +35,8 @@ test("loading shows a skeleton, with Translating… only for screen readers", ()
   // The words exist once, and only in screen-reader-only text.
   assert.equal((html.match(/Translating…/g) ?? []).length, 1);
   assert.match(html, /<span class="sr-only">Translating…<\/span>/);
-  // The pulse stops when the user asks for reduced motion.
-  assert.match(skeleton[0], /motion-reduce:animate-none/);
+  // Master UI sweep bars; globals.css stops the sweep under reduced motion.
+  assert.equal((skeleton[0].match(/class="skeleton /g) ?? []).length, 2);
   assert.doesNotMatch(html, /Try again|role="alert"/);
 });
 
@@ -81,7 +82,7 @@ test("the card shows from the start, with a placeholder before any text", () => 
     // 中 is selected by default, so the hint is in Chinese.
     assert.match(html, /<p[^>]*lang="zh-Hant-TW"[^>]*>翻譯會顯示在這裡。<\/p>/);
     // Nothing is loading, so no skeleton and no Translating….
-    assert.doesNotMatch(html, /Translating…|animate-pulse/);
+    assert.doesNotMatch(html, /Translating|class="skeleton|aria-busy/);
   }
 });
 
@@ -96,8 +97,11 @@ test("the card is always open and switches language with a 中／EN radio group"
     html,
     /<input(?![^>]*checked)[^>]*value="en"[^>]*\/>EN<\/label>/,
   );
-  // Before the first result the card already shows the loading skeleton.
+  // Before the first result the card already shows the loading skeleton,
+  // a spinner by the heading, and marks itself busy.
   assert.match(html, /<span class="sr-only">Translating…<\/span>/);
+  assert.match(html, /<section[^>]*aria-busy="true"/);
+  assert.match(html, /role="status" aria-label="Translating"/);
 });
 
 test("the placeholder follows the selected language", () => {
@@ -108,4 +112,37 @@ test("the placeholder follows the selected language", () => {
     html("en"),
     /lang="en"[^>]*>The translation will appear here\.</,
   );
+});
+
+test("a result or an error ends the busy state", () => {
+  for (const state of [
+    {
+      status: "success",
+      text: "Merci",
+      translation: { zh: "謝謝", en: "Thank you" },
+    },
+    { status: "error", text: "Merci", message: "Translation failed." },
+  ]) {
+    const html = renderPreview({ state });
+    assert.doesNotMatch(
+      html,
+      /aria-busy|aria-label="Translating"|class="skeleton/,
+    );
+  }
+});
+
+test("reduced motion stops the skeleton sweep and slows the spinner", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const css = await readFile(
+    new URL("../app/globals.css", import.meta.url),
+    "utf8",
+  );
+  const reduced = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+  );
+  assert.match(
+    reduced,
+    /\.skeleton\s*\{[^}]*animation: none|\.skeleton,?[\s\S]*?animation: none/,
+  );
+  assert.match(reduced, /\.spinner\s*\{\s*animation-duration/);
 });

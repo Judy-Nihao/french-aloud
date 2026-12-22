@@ -264,7 +264,9 @@ test("the loader keeps French and Japanese results apart", async (t) => {
 
 // ---- Furigana card ---------------------------------------------------------
 
-const { FuriganaCard } = loadTs("../components/FuriganaCard.tsx");
+const { FuriganaCard } = loadTs("../components/FuriganaCard.tsx", {
+  "@/components/ui/Loading": loadTs("../components/ui/Loading.tsx"),
+});
 const renderCard = (props) =>
   renderToStaticMarkup(createElement(FuriganaCard, props));
 
@@ -298,7 +300,9 @@ test("the furigana card shows a hint, a skeleton or a short failure note", () =>
     active: true,
     state: { status: "loading", text: sentence },
   });
-  assert.match(loading, /animate-pulse/);
+  assert.match(loading, /class="skeleton /);
+  assert.match(loading, /aria-busy="true"/);
+  assert.match(loading, /role="status" aria-label="Loading furigana"/);
   assert.match(loading, /sr-only">Loading furigana…/);
   const failed = renderCard({
     active: true,
