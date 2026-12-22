@@ -1,16 +1,20 @@
-/** Two Master UI skeleton bars, 100% and about 62% wide. */
+/**
+ * Two Master UI skeleton bars, 100% and about 62% wide (60% is the nearest
+ * built-in). 11 px bars 16 px apart with 5 px above and below fill the same
+ * 48 px the design gives two loading lines.
+ */
 export const SkeletonLines = () => (
-  <div aria-hidden="true" className="flex flex-col gap-1.5 py-0.5">
-    <div className="skeleton h-2.5 w-full rounded-md" />
-    <div className="skeleton h-2.5 w-3/5 rounded-md" />
+  <div aria-hidden="true" className="flex flex-col gap-4 py-1.25">
+    <div className="skeleton h-2.75 w-full rounded-md" />
+    <div className="skeleton h-2.75 w-3/5 rounded-md" />
   </div>
 );
 
-/** 12 px ring spinner beside a card heading while it loads. */
+/** 14 px ring spinner (Master UI spinner-sm) beside a card heading. */
 export const HeadingSpinner = ({ label }: { label: string }) => (
   <span
     role="status"
     aria-label={label}
-    className="spinner size-3 rounded-full"
+    className="spinner size-3.5 rounded-full"
   />
 );

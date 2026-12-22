@@ -257,7 +257,7 @@ body {
   animation-delay: 90ms;
 }
 
-/* 12 px ring spinner: a conic fade masked to a 1.5 px ring. */
+/* 14 px ring spinner: a conic fade masked to a 1.5 px ring. */
 @keyframes spinner-turn {
   to {
     rotate: 1turn;
