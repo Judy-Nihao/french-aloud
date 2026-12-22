@@ -31,16 +31,17 @@ const FuriganaBody = (props: FuriganaCardProps) => {
       </div>
     );
   return (
-    // 18 px with a 2.3 line height (41.4 px); 42 px is the nearest built-in.
+    // 20 px with a 2.3 line height (46 px). Design tracking is 0.02em;
+    // tracking-wide (0.025em) is the nearest built-in.
     <p
       lang="ja"
-      className="furigana-text font-japanese text-lg/10.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
+      className="furigana-text font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
     >
       {state.translation.segments?.map((segment, index) =>
         segment.reading ? (
           <ruby key={index}>
             {segment.text}
-            <rt>{segment.reading}</rt>
+            <rt className="pb-0.5">{segment.reading}</rt>
           </ruby>
         ) : (
           <Fragment key={index}>{segment.text}</Fragment>

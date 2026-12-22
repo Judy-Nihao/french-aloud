@@ -54,7 +54,8 @@ export const TranslationResult = ({
   return (
     <p
       lang={language === "zh" ? "zh-Hant-TW" : "en"}
-      className="text-sm/5.25 wrap-break-word text-strong"
+      className="text-base/relaxed wrap-break-word text-strong"
+      // 16 px at 1.6 (25.6 px); relaxed (1.625) is the nearest built-in.
     >
       {state.translation[language]}
     </p>
