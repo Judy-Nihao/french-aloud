@@ -3,14 +3,18 @@
 import { useState } from "react";
 import { Languages, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import {
+  SegmentedControl,
+  type SegmentedOption,
+} from "@/components/ui/SegmentedControl";
 import type {
   TranslationLanguage,
   TranslationState,
 } from "@/lib/translation-client";
 
-const targetLanguages: Array<{ value: TranslationLanguage; label: string }> = [
-  { value: "zh", label: "中" },
-  { value: "en", label: "EN" },
+const targetLanguages: ReadonlyArray<SegmentedOption<TranslationLanguage>> = [
+  { value: "zh", label: "中", name: "中文", lang: "zh-Hant-TW" },
+  { value: "en", label: "EN", name: "English", lang: "en" },
 ];
 
 type ResultProps = {
@@ -116,32 +120,13 @@ export const TranslationPreview = ({
           <Languages className="h-4 w-4" aria-hidden="true" />
           Translate
         </h2>
-        {/* 32 px tall: buttons stretch to 26 px inside the 1 px border and 2 px padding.
-            12 px outer radius minus 3 px inset is 9 px; 8 px is the nearest built-in. */}
-        <div
-          role="group"
-          aria-label="Translation language"
-          className="inline-flex h-8 gap-0.5 rounded-control border border-border-control bg-surface p-0.5"
-        >
-          {targetLanguages.map((option) => {
-            const selected = option.value === language;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={selected}
-                className={`min-w-10 cursor-pointer rounded-lg px-2.5 text-sm transition-[color,background-color] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-1 motion-reduce:transition-none ${
-                  selected
-                    ? "bg-ink font-semibold text-surface"
-                    : "font-medium text-secondary hover:bg-hover hover:text-ink"
-                }`}
-                onClick={() => setLanguage(option.value)}
-              >
-                {option.label}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          name="translation-language"
+          label="Translation language"
+          options={targetLanguages}
+          value={language}
+          onChange={setLanguage}
+        />
       </div>
       <div className="px-4 pt-2 pb-5" aria-live="polite">
         {active ? (

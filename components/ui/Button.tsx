@@ -1,58 +1,30 @@
 import type { ComponentProps } from "react";
 
 type ButtonProps = ComponentProps<"button"> & {
-  variant?: "quiet" | "secondary" | "icon" | "icon-circle" | "pill" | "tab";
+  variant?: "quiet" | "secondary";
 };
 
 const variants = {
+  // Master UI quiet small button: Copy, Clear, Try again.
+  quiet: "btn-sm btn-quiet",
+  // Raised small button for form actions in Settings.
   secondary:
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-hover px-4 py-2 text-sm text-ink font-medium transition-[color,background-color,transform] duration-150 enabled:hover:bg-soft enabled:active:bg-border/30 enabled:active:translate-y-px disabled:opacity-40 motion-reduce:transform-none md:text-sm",
-  quiet:
-    "inline-flex min-h-11 items-center justify-center gap-2 transition-[color,background-color,transform] duration-150 rounded-full px-3 py-2 text-sm font-medium text-secondary enabled:hover:bg-hover enabled:hover:text-strong enabled:active:bg-soft enabled:active:text-ink enabled:active:translate-y-px motion-reduce:transform-none disabled:opacity-40",
-  icon: "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-strong",
-  "icon-circle":
-    "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-control bg-surface text-secondary shadow-control transition-colors hover:border-border-active hover:bg-hover hover:text-strong",
-  tab: "group relative inline-flex min-h-11 items-center justify-center py-2 pr-5 pl-9 text-sm md:pl-11 font-medium whitespace-nowrap text-ink focus-visible:ring-offset-2",
-  pill: "inline-flex min-h-11 items-center justify-center rounded-full border border-border-control bg-surface px-4 py-2 md:text-sm font-medium whitespace-nowrap text-secondary transition-colors hover:border-border-active hover:bg-hover hover:text-strong focus-visible:ring-offset-2",
+    "btn-sm raised text-strong enabled:hover:shadow-raised-hover disabled:shadow-none",
 };
 
 /** Layout belongs to the caller; shared interaction styles belong here. */
-export function Button({
+export const Button = ({
   variant = "quiet",
   className = "",
   type = "button",
   children,
   ...props
-}: ButtonProps) {
-  return (
-    <button
-      {...props}
-      type={type}
-      className={`cursor-pointer focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none disabled:cursor-not-allowed motion-reduce:transition-none ${variants[variant]} ${className}`}
-    >
-      {variant === "tab" ? (
-        <>
-          {/* Cover the panel border beneath the tab; its stroke shares the border centerline. */}
-          <span
-            className="pointer-events-none absolute inset-x-0 -bottom-[0.5px] h-px bg-panel"
-            aria-hidden="true"
-          />
-          <svg
-            className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
-            viewBox="0 0 260 44"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M0 44 C38 44 26 0 52 0 H236 Q260 0 260 24 V44 Z"
-              className="fill-tab transition-colors duration-150 group-enabled:group-hover:fill-tab-hover group-enabled:group-active:fill-tab-active motion-reduce:transition-none"
-            />
-          </svg>
-          <span className="relative z-20">{children}</span>
-        </>
-      ) : (
-        children
-      )}
-    </button>
-  );
-}
+}: ButtonProps) => (
+  <button
+    {...props}
+    type={type}
+    className={`${variants[variant]} ${className}`}
+  >
+    {children}
+  </button>
+);

@@ -12,7 +12,7 @@ import { CopyTextButton } from "@/components/CopyTextButton";
 import { RecentReadings } from "@/components/RecentReadings";
 import { TranslationPreview } from "@/components/TranslationPreview";
 import { FuriganaCard } from "@/components/FuriganaCard";
-import { LanguageTabs } from "@/components/LanguageTabs";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useTranslation } from "@/components/useTranslation";
 import {
   LANGUAGE_KEY,
@@ -28,6 +28,13 @@ import {
 } from "@/lib/reading-history";
 
 import { voices, defaultVoiceId, type VoiceGender } from "@/lib/voices";
+
+const languageOptions = (["fr", "ja"] as const).map((value) => ({
+  value,
+  label: readingLanguages[value].short,
+  name: readingLanguages[value].name,
+  lang: value,
+}));
 
 const voiceGroups: Array<{
   gender: VoiceGender;
@@ -140,7 +147,7 @@ export const FrenchReader = () => {
         >
           <button
             type="button"
-            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-secondary transition-colors duration-150 hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none active:text-ink motion-reduce:transition-none"
+            className="btn-sm size-8 btn-quiet px-0"
             aria-label={access.open ? "Back to reading" : "Settings"}
             aria-expanded={access.open}
             aria-controls="access-settings-panel"
@@ -150,13 +157,19 @@ export const FrenchReader = () => {
             }}
           >
             {access.open ? (
-              <ArrowLeft className="size-5" aria-hidden="true" />
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
             ) : (
-              <Settings className="size-5" aria-hidden="true" />
+              <Settings className="size-3.5" aria-hidden="true" />
             )}
           </button>
-          <div className="flex items-end gap-2">
-            <LanguageTabs value={language} onChange={changeLanguage} />
+          <div className="flex items-center gap-2">
+            <SegmentedControl
+              name="reading-language"
+              label="Language"
+              options={languageOptions}
+              value={language}
+              onChange={changeLanguage}
+            />
             <RecentReadings
               readings={readings}
               storageError={storageError}

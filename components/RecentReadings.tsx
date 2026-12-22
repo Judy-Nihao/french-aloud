@@ -2,12 +2,11 @@
 
 import { Drawer } from "@base-ui/react/drawer";
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { History, X } from "lucide-react";
 import type { Reading } from "@/lib/reading-history";
 import type { ReadingLanguage } from "@/lib/reading-language";
 
-export function RecentReadings({
+export const RecentReadings = ({
   readings,
   onRestore,
   onRemove,
@@ -19,7 +18,7 @@ export function RecentReadings({
   onRemove: (text: string) => void;
   selectedText: string;
   storageError: boolean;
-}) {
+}) => {
   const [open, setOpen] = useState(false);
   const [desktop, setDesktop] = useState(false);
   useEffect(() => {
@@ -35,41 +34,49 @@ export function RecentReadings({
       onOpenChange={setOpen}
       swipeDirection={desktop ? "right" : "down"}
     >
-      <Drawer.Trigger render={<Button variant="tab" />}>
-        Recent readings{readings.length ? ` (${readings.length})` : ""}
+      <Drawer.Trigger
+        className="btn-sm raised pr-2.5 text-strong hover:shadow-raised-hover"
+        aria-label={`Recent readings${readings.length ? ` (${readings.length})` : ""}`}
+      >
+        <History className="size-3.5" aria-hidden="true" />
+        {readings.length ? (
+          <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-lg bg-tray px-1.25 text-caption text-body tabular-nums shadow-badge">
+            {readings.length}
+          </span>
+        ) : null}
       </Drawer.Trigger>
       <Drawer.Portal>
-        <Drawer.Backdrop className="reading-drawer-backdrop fixed inset-0 z-40 bg-ink/30" />
+        <Drawer.Backdrop className="reading-drawer-backdrop fixed inset-0 z-40 bg-strong/20" />
         <Drawer.Viewport
           className={`fixed inset-0 z-50 flex ${desktop ? "justify-end" : "items-end"}`}
         >
           <Drawer.Popup
-            className={`reading-drawer-popup flex flex-col border border-border bg-surface text-strong shadow-drawer outline-none ${desktop ? "h-full w-96 max-w-full" : "max-h-[85dvh] w-full rounded-t-panel"}`}
+            className={`reading-drawer-popup flex flex-col bg-white text-strong shadow-floating outline-none ${desktop ? "h-full w-96 max-w-full" : "max-h-[85dvh] w-full rounded-t-sheet"}`}
           >
             <Drawer.Content className="flex min-h-0 flex-1 flex-col">
               {!desktop && (
                 <div
-                  className="mx-auto mt-3 h-1 w-10 rounded-full bg-border-control"
+                  className="mx-auto mt-3 h-1 w-10 rounded-full bg-tray"
                   aria-hidden="true"
                 />
               )}
               <div className="px-6 pt-5 pb-4">
                 <div className="flex items-center justify-between gap-3">
-                  <Drawer.Title className="font-medium md:text-xl">
+                  <Drawer.Title className="text-lg font-medium text-strong">
                     Recent readings
                   </Drawer.Title>
                   <Drawer.Close
-                    render={<Button variant="icon-circle" className="mr-1" />}
+                    className="btn-sm size-8 raised px-0 text-muted hover:text-strong hover:shadow-raised-hover"
                     aria-label="Close recent readings"
                   >
-                    <X className="h-4 w-4" aria-hidden="true" />
+                    <X className="size-3.5" aria-hidden="true" />
                   </Drawer.Close>
                 </div>
-                <Drawer.Description className="mt-2 text-secondary md:text-sm">
+                <Drawer.Description className="mt-1 text-muted text-secondary">
                   Your last 10 texts, saved in this browser.
                 </Drawer.Description>
                 {storageError && (
-                  <p role="status" className="mt-2 text-secondary md:text-sm">
+                  <p role="status" className="mt-2 text-muted text-secondary">
                     Browser storage is unavailable. History lasts for this visit
                     only.
                   </p>
@@ -77,11 +84,11 @@ export function RecentReadings({
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">
                 {!readings.length && (
-                  <p className="py-8 text-secondary md:text-sm">
+                  <p className="py-8 text-muted text-secondary">
                     Texts appear here when playback starts.
                   </p>
                 )}
-                <ol className="grid gap-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+                <ol className="grid gap-2 px-0.5 pt-0.5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                   {readings.map((reading) => {
                     const selected = selectedText.trim() === reading.text;
                     return (
@@ -93,23 +100,23 @@ export function RecentReadings({
                             onRestore(reading.text, reading.language ?? "fr");
                             setOpen(false);
                           }}
-                          className={`w-full cursor-pointer rounded-control border p-4 pr-14 text-left transition-[border-color,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none motion-reduce:transition-none ${selected ? "border-border-control bg-hover shadow-selection active:bg-soft" : "border-border bg-surface hover:border-border-control hover:bg-hover active:bg-soft"}`}
+                          className="w-full cursor-pointer rounded-2xl raised p-4 pr-14 text-left text-body focus-ring transition-[background-color,box-shadow] duration-150 hover:shadow-raised-hover aria-pressed:bg-tray aria-pressed:bg-none aria-pressed:text-strong aria-pressed:shadow-pressed motion-reduce:transition-none"
                         >
                           <span
                             lang={reading.language ?? "fr"}
-                            className="block leading-7 break-words whitespace-pre-wrap md:text-base"
+                            className="block leading-7 wrap-break-word whitespace-pre-wrap"
                           >
                             {reading.text}
                           </span>
                         </button>
-                        <Button
-                          variant="icon"
-                          className="absolute top-1/2 right-1 -translate-y-1/2"
+                        <button
+                          type="button"
+                          className="absolute top-1/2 right-2 btn-sm size-8 -translate-y-1/2 btn-quiet px-0"
                           aria-label={`Delete reading: ${reading.text}`}
                           onClick={() => onRemove(reading.text)}
                         >
-                          <X className="h-4 w-4" aria-hidden="true" />
-                        </Button>
+                          <X className="size-3.5" aria-hidden="true" />
+                        </button>
                       </li>
                     );
                   })}
@@ -121,4 +128,4 @@ export function RecentReadings({
       </Drawer.Portal>
     </Drawer.Root>
   );
-}
+};

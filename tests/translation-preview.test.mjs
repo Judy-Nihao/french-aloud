@@ -7,6 +7,9 @@ import { loadTs } from "./load-ts.mjs";
 const { TranslationResult, TranslationPreview, TranslationPlaceholder } =
   loadTs("../components/TranslationPreview.tsx", {
     "@/components/ui/Button": loadTs("../components/ui/Button.tsx"),
+    "@/components/ui/SegmentedControl": loadTs(
+      "../components/ui/SegmentedControl.tsx",
+    ),
   });
 const render = (state, language = "zh") =>
   renderToStaticMarkup(
@@ -74,7 +77,7 @@ test("the card shows from the start, with a placeholder before any text", () => 
   for (const props of [{ active: false }]) {
     const html = renderPreview(props);
     assert.match(html, /<h2[^>]*>.*Translate<\/h2>/s);
-    assert.match(html, /role="group" aria-label="Translation language"/);
+    assert.match(html, /role="radiogroup" aria-label="Translation language"/);
     // 中 is selected by default, so the hint is in Chinese.
     assert.match(html, /<p[^>]*lang="zh-Hant-TW"[^>]*>翻譯會顯示在這裡。<\/p>/);
     // Nothing is loading, so no skeleton and no Translating….
@@ -82,14 +85,17 @@ test("the card shows from the start, with a placeholder before any text", () => 
   }
 });
 
-test("the card is always open and switches language with two buttons", () => {
+test("the card is always open and switches language with a 中／EN radio group", () => {
   const html = renderPreview();
   assert.match(html, /<h2[^>]*>.*Translate<\/h2>/s);
   // No collapsible header and no dropdown any more.
   assert.doesNotMatch(html, /aria-expanded|<select/);
-  assert.match(html, /role="group" aria-label="Translation language"/);
-  assert.match(html, /<button[^>]*aria-pressed="true"[^>]*>中<\/button>/);
-  assert.match(html, /<button[^>]*aria-pressed="false"[^>]*>EN<\/button>/);
+  assert.match(html, /role="radiogroup" aria-label="Translation language"/);
+  assert.match(html, /<input[^>]*checked=""[^>]*value="zh"[^>]*\/>中<\/label>/);
+  assert.match(
+    html,
+    /<input(?![^>]*checked)[^>]*value="en"[^>]*\/>EN<\/label>/,
+  );
   // Before the first result the card already shows the loading skeleton.
   assert.match(html, /<span class="sr-only">Translating…<\/span>/);
 });

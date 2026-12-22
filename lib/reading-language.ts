@@ -6,7 +6,8 @@ export const readingLanguages = {
   fr: {
     title: "French Aloud",
     name: "Français",
-    flag: "🇫🇷",
+    /** Label in the FR｜日 switch. */
+    short: "FR",
     textLabel: "French text",
     placeholder: "Type or paste a French phrase…",
     emptyMessage: "Enter a French word or sentence first.",
@@ -14,7 +15,7 @@ export const readingLanguages = {
   ja: {
     title: "Japanese Aloud",
     name: "日本語",
-    flag: "🇯🇵",
+    short: "日",
     textLabel: "Japanese text",
     placeholder: "Type or paste a Japanese phrase…",
     emptyMessage: "Enter a Japanese word or sentence first.",
