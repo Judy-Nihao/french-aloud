@@ -134,52 +134,53 @@ export const FrenchReader = () => {
   return (
     <>
       <header>
-        <div>
-          <h1 className="inline-block max-w-full py-3 pr-7 pl-4 text-left font-heading text-4xl leading-tight font-bold tracking-tight text-brand italic md:py-4 md:pr-10 md:pl-5 md:text-[2.75rem]">
-            {languageCopy.title}
-          </h1>
-          <div className="absolute -top-11 right-[-0.5px] left-0 flex translate-y-[-0.5px] items-end justify-between">
-            <button
-              type="button"
-              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-secondary transition-colors duration-150 hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none active:text-ink motion-reduce:transition-none"
-              aria-label={access.open ? "Back to reading" : "Settings"}
-              aria-expanded={access.open}
-              aria-controls="access-settings-panel"
-              onClick={() => {
+        <nav
+          aria-label="App"
+          className="flex h-8 items-center justify-between gap-3"
+        >
+          <button
+            type="button"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-secondary transition-colors duration-150 hover:text-ink focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none active:text-ink motion-reduce:transition-none"
+            aria-label={access.open ? "Back to reading" : "Settings"}
+            aria-expanded={access.open}
+            aria-controls="access-settings-panel"
+            onClick={() => {
+              setStatus(null);
+              access.setOpen(!access.open);
+            }}
+          >
+            {access.open ? (
+              <ArrowLeft className="size-5" aria-hidden="true" />
+            ) : (
+              <Settings className="size-5" aria-hidden="true" />
+            )}
+          </button>
+          <div className="flex items-end gap-2">
+            <LanguageTabs value={language} onChange={changeLanguage} />
+            <RecentReadings
+              readings={readings}
+              storageError={storageError}
+              selectedText={text}
+              onRemove={(removedText) =>
+                saveReadings(
+                  readingsRef.current.filter(
+                    (reading) => reading.text !== removedText,
+                  ),
+                )
+              }
+              onRestore={(savedText, savedLanguage) => {
+                access.setOpen(false);
+                if (savedLanguage !== language) changeLanguage(savedLanguage);
+                setText(savedText);
                 setStatus(null);
-                access.setOpen(!access.open);
+                setCacheStatus(null);
               }}
-            >
-              {access.open ? (
-                <ArrowLeft className="size-5" aria-hidden="true" />
-              ) : (
-                <Settings className="size-5" aria-hidden="true" />
-              )}
-            </button>
-            <div className="flex items-end gap-2">
-              <LanguageTabs value={language} onChange={changeLanguage} />
-              <RecentReadings
-                readings={readings}
-                storageError={storageError}
-                selectedText={text}
-                onRemove={(removedText) =>
-                  saveReadings(
-                    readingsRef.current.filter(
-                      (reading) => reading.text !== removedText,
-                    ),
-                  )
-                }
-                onRestore={(savedText, savedLanguage) => {
-                  access.setOpen(false);
-                  if (savedLanguage !== language) changeLanguage(savedLanguage);
-                  setText(savedText);
-                  setStatus(null);
-                  setCacheStatus(null);
-                }}
-              />
-            </div>
+            />
           </div>
-        </div>
+        </nav>
+        <h1 className="mt-8 mb-4 ml-1.5 font-heading text-2xl/7.5 font-bold tracking-tight text-strong italic md:ml-0">
+          {languageCopy.title}
+        </h1>
       </header>
       <AccessSettings access={access} />
       <section
