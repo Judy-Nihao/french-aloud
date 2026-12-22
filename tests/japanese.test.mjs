@@ -262,6 +262,48 @@ test("the loader keeps French and Japanese results apart", async (t) => {
   assert.equal(states.at(-1).translation.en, "Kanji");
 });
 
+test("switching to French stops the Japanese furigana request, before or after it is sent", async (t) => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  t.after(() => mock.timers.reset());
+  const calls = [];
+  const states = [];
+  const loader = createTranslationLoader({
+    onChange: (state) => states.push(state),
+    request: (call) =>
+      new Promise((resolve) => calls.push({ ...call, resolve })),
+  });
+  // During the typing pause: the Japanese request is never sent.
+  loader.load("Merci beaucoup", "token", "ja");
+  mock.timers.tick(300);
+  loader.load("Merci beaucoup", "token", "fr");
+  mock.timers.tick(600);
+  assert.deepEqual(
+    calls.map((call) => call.source),
+    ["fr"],
+  );
+  calls[0].resolve({ zh: "非常感謝", en: "Thank you very much" });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  // In flight: the Japanese request is aborted and its late answer ignored.
+  loader.load("Bonjour", "token", "ja");
+  mock.timers.tick(600);
+  assert.equal(calls[1].source, "ja");
+  loader.load("Bonjour", "token", "fr");
+  assert.equal(calls[1].signal.aborted, true);
+  mock.timers.tick(600);
+  calls[2].resolve({ zh: "你好", en: "Hello" });
+  await new Promise((resolve) => setImmediate(resolve));
+  calls[1].resolve({
+    zh: "x",
+    en: "x",
+    segments: [{ text: "Bonjour", reading: "ぼんじゅーる" }],
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(states.at(-1).translation.en, "Hello");
+  assert.equal(states.at(-1).translation.segments, undefined);
+  assert.equal(calls.length, 3);
+});
+
 // ---- Furigana card ---------------------------------------------------------
 
 const { FuriganaCard } = loadTs("../components/FuriganaCard.tsx", {
