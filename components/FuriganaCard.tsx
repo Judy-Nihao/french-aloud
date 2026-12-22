@@ -19,7 +19,7 @@ const isLoading = ({ active, state }: FuriganaCardProps) =>
 const FuriganaBody = (props: FuriganaCardProps) => {
   const { active, state } = props;
   if (!active || state.status === "idle")
-    return <p className={hint}>Furigana will appear here.</p>;
+    return <p className={hint}>Press Listen to see furigana.</p>;
   // The Translate card below shows the error and its Try again button.
   if (state.status === "error")
     return <p className={hint}>Furigana is unavailable.</p>;

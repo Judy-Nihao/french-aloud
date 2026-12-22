@@ -66,8 +66,8 @@ const placeholders: Record<
   TranslationLanguage,
   { lang: string; text: string }
 > = {
-  zh: { lang: "zh-Hant-TW", text: "翻譯會顯示在這裡。" },
-  en: { lang: "en", text: "The translation will appear here." },
+  zh: { lang: "zh-Hant-TW", text: "按下 Listen 開始翻譯。" },
+  en: { lang: "en", text: "Press Listen to translate." },
 };
 
 export const TranslationPlaceholder = ({

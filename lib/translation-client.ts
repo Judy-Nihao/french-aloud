@@ -113,24 +113,20 @@ const isSegmentList = (value: unknown): value is FuriganaSegment[] =>
 type LoaderOptions = {
   onChange: (state: TranslationState) => void;
   request?: typeof requestTranslation;
-  debounceMs?: number;
 };
 
 /**
- * Owns the translation lifecycle for one editor: waits for a typing pause,
- * keeps a single active request, ignores late answers after a newer text or
+ * Owns the translation lifecycle for one editor. It is given text only when
+ * Listen asks for it, so it sends at once; it keeps a single active request, ignores late answers after a newer text or
  * cancel, caches successes, and retries only on demand.
  */
 export const createTranslationLoader = ({
   onChange,
   request = requestTranslation,
-  debounceMs = 600,
 }: LoaderOptions) => {
   const cache = new Map<string, Translation>();
   let state: TranslationState = { status: "idle" };
-  let timer: ReturnType<typeof setTimeout> | null = null;
   let controller: AbortController | null = null;
-  let lastSentKey = "";
   let token = "";
   let source: TranslationSource = "fr";
   // French and Japanese results for the same characters must not mix.
@@ -142,8 +138,6 @@ export const createTranslationLoader = ({
   };
 
   const stop = () => {
-    if (timer) clearTimeout(timer);
-    timer = null;
     // Invalidate first so the aborted request's callbacks see it is stale.
     const active = controller;
     controller = null;
@@ -151,9 +145,7 @@ export const createTranslationLoader = ({
   };
 
   const send = (text: string) => {
-    timer = null;
     const key = keyOf(text);
-    lastSentKey = key;
     const own = new AbortController();
     controller = own;
     request({ text, source, accessToken: token, signal: own.signal }).then(
@@ -180,7 +172,7 @@ export const createTranslationLoader = ({
     );
   };
 
-  const start = (text: string, immediate: boolean) => {
+  const start = (text: string) => {
     stop();
     const cached = cache.get(keyOf(text));
     if (cached) {
@@ -188,9 +180,7 @@ export const createTranslationLoader = ({
       return;
     }
     emit({ status: "loading", text });
-    // Reopening or retrying the same text needs no second typing pause.
-    if (immediate || keyOf(text) === lastSentKey) send(text);
-    else timer = setTimeout(() => send(text), debounceMs);
+    send(text);
   };
 
   return {
@@ -207,10 +197,10 @@ export const createTranslationLoader = ({
         emit({ status: "idle" });
         return;
       }
-      start(french, false);
+      start(french);
     },
     retry: () => {
-      if (state.status === "error") start(state.text, true);
+      if (state.status === "error") start(state.text);
     },
     cancel: () => {
       stop();

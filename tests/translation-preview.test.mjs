@@ -80,7 +80,10 @@ test("the card shows from the start, with a placeholder before any text", () => 
     assert.match(html, /<h2[^>]*>.*Translate<\/h2>/s);
     assert.match(html, /role="radiogroup" aria-label="Translation language"/);
     // 中 is selected by default, so the hint is in Chinese.
-    assert.match(html, /<p[^>]*lang="zh-Hant-TW"[^>]*>翻譯會顯示在這裡。<\/p>/);
+    assert.match(
+      html,
+      /<p[^>]*lang="zh-Hant-TW"[^>]*>按下 Listen 開始翻譯。<\/p>/,
+    );
     // Nothing is loading, so no skeleton and no Translating….
     assert.doesNotMatch(html, /Translating|class="skeleton|aria-busy/);
   }
@@ -107,11 +110,8 @@ test("the card is always open and switches language with a 中／EN radio group"
 test("the placeholder follows the selected language", () => {
   const html = (language) =>
     renderToStaticMarkup(createElement(TranslationPlaceholder, { language }));
-  assert.match(html("zh"), /lang="zh-Hant-TW"[^>]*>翻譯會顯示在這裡。</);
-  assert.match(
-    html("en"),
-    /lang="en"[^>]*>The translation will appear here\.</,
-  );
+  assert.match(html("zh"), /lang="zh-Hant-TW"[^>]*>按下 Listen 開始翻譯。</);
+  assert.match(html("en"), /lang="en"[^>]*>Press Listen to translate\.</);
 });
 
 test("a result or an error ends the busy state", () => {

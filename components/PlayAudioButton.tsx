@@ -12,6 +12,8 @@ type PlayAudioButtonProps = {
   language: "fr" | "ja";
   onAccessError: (status: number) => void;
   onPlaybackStart?: (text: string) => void;
+  /** Pressed to read: also asks for the translation, whatever the speech does. */
+  onListen?: (text: string) => void;
   text: string;
   voiceId: string | null;
   voiceName: string | null;
@@ -33,6 +35,7 @@ export const PlayAudioButton = ({
   onStatusChange,
   onCacheStatusChange,
   onPlaybackStart,
+  onListen,
 }: PlayAudioButtonProps) => {
   const { state, play, stop } = useSpeechPlayback({
     accessToken,
@@ -49,6 +52,8 @@ export const PlayAudioButton = ({
       stop();
       return;
     }
+    if (!text.trim()) return;
+    onListen?.(text.trim());
     if (!voiceId || !voiceName) {
       onStatusChange?.("error", "Choose a voice first.");
       return;

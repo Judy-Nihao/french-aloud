@@ -133,20 +133,16 @@ const setup = (t, options) => {
   const loader = createTranslationLoader({
     request,
     onChange: (state) => states.push(state),
-    debounceMs: 600,
   });
   return { calls, states, loader, last: () => states.at(-1) };
 };
 
-test("waits for a 0.6 second typing pause and sends only the last text", async (t) => {
+test("sends at once, with no typing pause, since Listen asks for it", async (t) => {
+  // Before 2026-12-23 the loader waited for a 0.6 s typing pause; Listen now
+  // decides when to translate, so the request leaves immediately.
   const { calls, loader, last } = setup(t);
-  loader.load("Bon", "token");
-  assert.equal(last().status, "loading");
-  mock.timers.tick(300);
   loader.load("Bonjour", "token");
-  mock.timers.tick(599);
-  assert.equal(calls.length, 0);
-  mock.timers.tick(1);
+  assert.equal(last().status, "loading");
   assert.equal(calls.length, 1);
   assert.equal(calls[0].text, "Bonjour");
   calls[0].resolve({ zh: "你好", en: "Hello" });
@@ -161,10 +157,8 @@ test("waits for a 0.6 second typing pause and sends only the last text", async (
 test("a new text cancels the old request and its late answer is ignored", async (t) => {
   const { calls, loader, last } = setup(t, { honorAbort: false });
   loader.load("Merci", "token");
-  mock.timers.tick(600);
   loader.load("Au revoir", "token");
   assert.equal(calls[0].signal.aborted, true);
-  mock.timers.tick(600);
   calls[1].resolve({ zh: "再見", en: "Goodbye" });
   await flush();
   // The old answer arrives after the new one, as success or as failure.
@@ -174,7 +168,6 @@ test("a new text cancels the old request and its late answer is ignored", async 
   assert.equal(last().translation.en, "Goodbye");
 
   loader.load("Bonne nuit", "token");
-  mock.timers.tick(600);
   loader.load("Au revoir", "token");
   calls[2].reject(new Error("late failure"));
   await flush();
@@ -186,21 +179,20 @@ test("a new text cancels the old request and its late answer is ignored", async 
 test("a translated text is reused without another request", async (t) => {
   const { calls, loader, last } = setup(t);
   loader.load("Merci", "token");
-  mock.timers.tick(600);
   calls[0].resolve({ zh: "謝謝", en: "Thanks" });
   await flush();
+  // "Au revoir" is sent at once, then aborted when Merci comes back cached.
   loader.load("Au revoir", "token");
   loader.load("  Merci ", "token");
   assert.equal(last().status, "success");
   assert.equal(last().translation.zh, "謝謝");
-  mock.timers.tick(1_000);
-  assert.equal(calls.length, 1);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].signal.aborted, true);
 });
 
 test("a failure shows an error, and Try again sends immediately and can succeed", async (t) => {
   const { calls, loader, last } = setup(t);
   loader.load("Merci", "token");
-  mock.timers.tick(600);
   calls[0].reject(new Error("Translation took too long. Try again."));
   await flush();
   assert.deepEqual(last(), {
@@ -219,7 +211,6 @@ test("a failure shows an error, and Try again sends immediately and can succeed"
 test("repeated Try again clicks do not start duplicate requests", async (t) => {
   const { calls, loader } = setup(t);
   loader.load("Merci", "token");
-  mock.timers.tick(600);
   calls[0].reject(new Error("failed"));
   await flush();
   loader.retry();
@@ -232,15 +223,15 @@ test("cancel stops pending work without reporting an error", async (t) => {
   const { calls, states, loader, last } = setup(t);
   loader.load("Merci", "token");
   loader.cancel();
-  mock.timers.tick(1_000);
-  assert.equal(calls.length, 0);
+  await flush();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].signal.aborted, true);
   assert.equal(last().status, "idle");
 
   loader.load("Bonjour", "token");
-  mock.timers.tick(600);
   loader.cancel();
   await flush();
-  assert.equal(calls[0].signal.aborted, true);
+  assert.equal(calls[1].signal.aborted, true);
   assert.ok(states.every((state) => state.status !== "error"));
   assert.equal(last().status, "idle");
 });
@@ -248,7 +239,6 @@ test("cancel stops pending work without reporting an error", async (t) => {
 test("reopening the same text sends without waiting again", async (t) => {
   const { calls, loader } = setup(t);
   loader.load("Merci", "token");
-  mock.timers.tick(600);
   calls[0].reject(new Error("failed"));
   await flush();
   loader.cancel();

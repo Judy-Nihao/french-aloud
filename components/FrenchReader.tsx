@@ -30,6 +30,7 @@ import {
   type Reading,
 } from "@/lib/reading-history";
 
+import { listenedKey, translationTarget } from "@/lib/translation-target";
 import { voices, defaultVoiceId } from "@/lib/voices";
 import { VoiceCard } from "@/components/VoiceCard";
 
@@ -82,8 +83,12 @@ export const FrenchReader = () => {
   };
   const languageCopy = readingLanguages[language];
   // Empty editor: the cards and Listen use the sample sentence.
+  // Texts the user pressed Listen for; only these (and the sample) translate.
+  const [listened, setListened] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const translation = useTranslation({
-    text,
+    text: translationTarget(text, language, listened),
     source: language,
     accessToken: access.token,
     disabled: !access.allowed,
@@ -253,6 +258,12 @@ export const FrenchReader = () => {
                 setStatus(message ? { state, message } : null);
               }}
               onCacheStatusChange={setCacheStatus}
+              onListen={(listenedText) =>
+                setListened((current) => {
+                  const key = listenedKey(listenedText, language);
+                  return current.has(key) ? current : new Set(current).add(key);
+                })
+              }
               onPlaybackStart={(playedText) =>
                 saveReadings(
                   addReading(
