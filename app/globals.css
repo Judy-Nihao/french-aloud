@@ -218,10 +218,6 @@ body {
   @apply text-muted enabled:hover:raised enabled:hover:text-strong;
 }
 
-* {
-  box-sizing: border-box;
-}
-
 /* Toast entrance stays outside document flow and never animates layout. */
 @keyframes status-toast-enter {
   from {
@@ -327,6 +323,90 @@ body {
     transparent
   );
   animation: spinner-turn 0.72s linear infinite;
+}
+
+/* Playback speed: the track and lime fill are elements behind a
+   transparent native range; only the thumb is drawn here, since thumb
+   pseudo-elements have no Tailwind utilities. */
+.speed-slider {
+  appearance: none;
+  background: transparent;
+}
+
+.speed-slider:focus-visible {
+  outline: none;
+}
+
+.speed-slider::-webkit-slider-runnable-track {
+  height: 1.125rem;
+  background: transparent;
+}
+
+.speed-slider::-moz-range-track {
+  height: 1.125rem;
+  background: transparent;
+}
+
+.speed-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, oklch(0.965 0.0011 265));
+  box-shadow:
+    0 0 0 0.5px oklch(0.22 0.002 265 / 0.2),
+    0 1px 2px -0.5px oklch(0.18 0 0 / 0.06),
+    0 2px 4px -1px oklch(0.18 0 0 / 0.045),
+    0 4px 8px -4px oklch(0.18 0 0 / 0.035);
+  transition: box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.speed-slider::-moz-range-thumb {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, oklch(0.965 0.0011 265));
+  box-shadow:
+    0 0 0 0.5px oklch(0.22 0.002 265 / 0.2),
+    0 1px 2px -0.5px oklch(0.18 0 0 / 0.06),
+    0 2px 4px -1px oklch(0.18 0 0 / 0.045),
+    0 4px 8px -4px oklch(0.18 0 0 / 0.035);
+  transition: box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.speed-slider:hover:not(:disabled)::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 0.5px oklch(0.22 0.002 265 / 0.32),
+    0 1px 2px -0.5px oklch(0.18 0 0 / 0.06),
+    0 2px 4px -1px oklch(0.18 0 0 / 0.045),
+    0 4px 8px -4px oklch(0.18 0 0 / 0.035);
+}
+
+.speed-slider:hover:not(:disabled)::-moz-range-thumb {
+  box-shadow:
+    0 0 0 0.5px oklch(0.22 0.002 265 / 0.32),
+    0 1px 2px -0.5px oklch(0.18 0 0 / 0.06),
+    0 2px 4px -1px oklch(0.18 0 0 / 0.045),
+    0 4px 8px -4px oklch(0.18 0 0 / 0.035);
+}
+
+.speed-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.speed-slider:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speed-slider::-webkit-slider-thumb,
+  .speed-slider::-moz-range-thumb {
+    transition: none;
+  }
 }
 
 /* Base UI supplies gesture state; these styles animate it into view. */

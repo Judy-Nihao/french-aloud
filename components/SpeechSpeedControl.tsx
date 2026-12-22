@@ -8,53 +8,98 @@ const minSpeed = 0.7;
 const maxSpeed = 1.2;
 const speedStep = 0.05;
 
+// One literal class per step so Tailwind can see them; 0.7× to 1.2× is 10 steps.
+const fillWidths = [
+  "w-0",
+  "w-1/10",
+  "w-1/5",
+  "w-3/10",
+  "w-2/5",
+  "w-1/2",
+  "w-3/5",
+  "w-7/10",
+  "w-4/5",
+  "w-9/10",
+  "w-full",
+];
+
+// Six evenly spaced ticks; 1× falls on the fourth (60%).
+const marks = ["0.7×", "", "", "1×", "", "1.2×"];
+
+export const speedFillClass = (speed: number) =>
+  fillWidths[
+    Math.min(
+      fillWidths.length - 1,
+      Math.max(0, Math.round((speed - minSpeed) / speedStep)),
+    )
+  ];
+
 export const SpeechSpeedControl = ({
   value,
   disabled = false,
   onChange,
 }: SpeechSpeedControlProps) => {
   return (
-    <fieldset className="mt-5 rounded-control border border-border bg-surface px-4 py-4 shadow-control md:px-5 lg:mt-3">
-      <legend className="sr-only">Playback speed</legend>
-      <div className="flex items-center justify-between gap-4">
+    <div className="sheet p-4.5">
+      <div className="flex items-baseline justify-between gap-4">
         <label
-          className="font-medium text-control-strong md:text-sm"
+          className="text-sm font-medium text-strong"
           htmlFor="playback-speed"
         >
           Playback speed
         </label>
         <output
-          className="min-w-14 text-right text-lg font-semibold text-ink tabular-nums"
+          className="text-2xl/7.5 font-normal tracking-tight text-strong tabular-nums"
           htmlFor="playback-speed"
         >
           {formatSpeed(value)}
         </output>
       </div>
 
-      <input
-        id="playback-speed"
-        className="mt-4 h-6 w-full cursor-pointer rounded-full accent-control-strong focus-visible:ring-2 focus-visible:ring-control-focus focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-        type="range"
-        min={minSpeed}
-        max={maxSpeed}
-        step={speedStep}
-        value={value}
-        disabled={disabled}
-        aria-valuetext={formatSpeed(value)}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
+      <div className="relative mt-4.25 h-4.5">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-tray shadow-pressed"
+        >
+          {/* The fill ends under the thumb center: steps of the track minus one
+              thumb width, plus half a thumb (9 px) of right padding. */}
+          <div className="absolute inset-y-0 right-4.5 left-0">
+            <div
+              className={`box-content h-full rounded-full bg-accent pr-2.25 ${speedFillClass(value)}`}
+            />
+          </div>
+        </div>
+        <input
+          id="playback-speed"
+          className="speed-slider absolute inset-x-0 top-1/2 h-8 w-full -translate-y-1/2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          type="range"
+          min={minSpeed}
+          max={maxSpeed}
+          step={speedStep}
+          value={value}
+          disabled={disabled}
+          aria-valuetext={formatSpeed(value)}
+          onChange={(event) => onChange(Number(event.target.value))}
+        />
+      </div>
 
       <div
-        className="relative mt-1 h-4 text-control-muted md:text-xs"
+        className="mt-1 flex justify-between text-caption text-muted tabular-nums"
         aria-hidden="true"
       >
-        <span className="absolute left-0">0.7×</span>
-        <span className="absolute left-[60%] -translate-x-1/2">1× normal</span>
-        <span className="absolute right-0">1.2×</span>
+        {marks.map((mark, index) => (
+          <span
+            key={index}
+            className="flex w-4.5 flex-col items-center gap-0.5"
+          >
+            <span className="h-1 w-px bg-tick" />
+            {mark || "\u00a0"}
+          </span>
+        ))}
       </div>
-    </fieldset>
+    </div>
   );
 };
 
-const formatSpeed = (speed: number) =>
-  `${speed.toFixed(2).replace(/\.00$/, "")}×`;
+// 0.7×, 0.75×, 1×, 1.05×: two decimals at most, no trailing zeros.
+const formatSpeed = (speed: number) => `${Number(speed.toFixed(2))}×`;
