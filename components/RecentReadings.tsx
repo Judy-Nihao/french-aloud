@@ -128,7 +128,7 @@ export const RecentReadings = ({
                         </button>
                         <button
                           type="button"
-                          className="absolute top-1/2 right-2 btn-sm size-8 -translate-y-1/2 btn-quiet px-0"
+                          className="absolute inset-y-0 right-2 my-auto btn-sm size-8 btn-quiet px-0"
                           aria-label={`Delete reading: ${reading.text}`}
                           onClick={() => onRemove(reading.text)}
                         >

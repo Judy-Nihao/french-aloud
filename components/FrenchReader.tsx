@@ -118,7 +118,7 @@ export const FrenchReader = () => {
             type="button"
             // 38 px square with a 10 px radius, as Master UI default buttons;
             // no built-in radius is 10 px.
-            className="btn-sm size-9.5 rounded-[10px] btn-quiet px-0"
+            className="btn-sm size-9.5 btn-quiet rounded-[10px] px-0"
             aria-label={access.open ? "Back to reading" : "Settings"}
             aria-expanded={access.open}
             aria-controls="access-settings-panel"

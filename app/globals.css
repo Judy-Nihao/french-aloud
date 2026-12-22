@@ -167,12 +167,13 @@ body {
 
 /* Small button: Copy, Clear, Recent readings and the Settings square. */
 @utility btn-sm {
-  @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-control whitespace-nowrap focus-ring transition-[color,background-color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:text-disabled motion-reduce:transition-none;
+  @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-control whitespace-nowrap focus-ring transition-[color,background-color,box-shadow,translate] duration-150 disabled:cursor-not-allowed disabled:text-disabled motion-reduce:transition-none;
 }
 
-/* Quiet button: no surface until hovered. */
+/* Quiet button: no surface until hovered; pressed, it sinks 1 px into an
+   inset tray (Master UI btn-quiet:active) with a quick 75 ms response. */
 @utility btn-quiet {
-  @apply text-muted enabled:hover:raised enabled:hover:text-strong;
+  @apply text-muted enabled:hover:raised enabled:hover:text-strong enabled:active:translate-y-px enabled:active:bg-tray enabled:active:bg-none enabled:active:text-strong enabled:active:shadow-pressed enabled:active:duration-75 motion-reduce:enabled:active:translate-y-0;
 }
 
 /* Toast entrance stays outside document flow and never animates layout. */
