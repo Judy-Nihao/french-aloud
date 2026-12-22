@@ -62,7 +62,7 @@ export const VoiceCard = ({
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <Select.Label
-            className={`inline-flex h-6.5 items-center rounded-xl px-2.25 text-xs font-control ${group.chip}`}
+            className={`inline-flex h-6.5 items-center rounded-md px-2.25 text-xs font-control ${group.chip}`}
           >
             {group.label}
           </Select.Label>
@@ -70,7 +70,7 @@ export const VoiceCard = ({
             <span className="text-meta text-strong">Selected</span>
           ) : null}
         </div>
-        <Select.Trigger className="flex h-9.5 w-full cursor-pointer items-center justify-between gap-2 rounded-2xl bg-tray pr-2.5 pl-3 text-left text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none hover:bg-white hover:shadow-raised focus-visible:bg-white focus-visible:shadow-field-focus data-popup-open:bg-white data-popup-open:shadow-field-focus motion-reduce:transition-none">
+        <Select.Trigger className="flex h-9.5 w-full cursor-pointer items-center justify-between gap-2 rounded-control bg-tray pr-2.5 pl-3 text-left text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none hover:bg-white hover:shadow-raised focus-visible:bg-white focus-visible:shadow-field-focus data-popup-open:bg-white data-popup-open:shadow-field-focus motion-reduce:transition-none">
           <Select.Value
             placeholder={group.placeholder}
             className="min-w-0 truncate data-placeholder:text-body"
@@ -86,13 +86,13 @@ export const VoiceCard = ({
             className="z-30 outline-none"
           >
             {/* Match the trigger width; Base UI measures it into --anchor-width. */}
-            <Select.Popup className="w-(--anchor-width) rounded-2xl bg-white p-1 shadow-floating outline-none">
+            <Select.Popup className="w-(--anchor-width) rounded-xl bg-white p-1 shadow-floating outline-none">
               <Select.List>
                 {items.map((item) => (
                   <Select.Item
                     key={item.value}
                     value={item.value}
-                    className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1 text-sm text-strong outline-none select-none data-highlighted:bg-tray"
+                    className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 text-sm text-strong outline-none select-none data-highlighted:bg-tray"
                   >
                     <Select.ItemText>{item.label}</Select.ItemText>
                     <Select.ItemIndicator className="shrink-0">

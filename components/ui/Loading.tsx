@@ -5,8 +5,8 @@
  */
 export const SkeletonLines = () => (
   <div aria-hidden="true" className="flex flex-col gap-4 py-1.25">
-    <div className="skeleton h-2.75 w-full rounded-md" />
-    <div className="skeleton h-2.75 w-3/5 rounded-md" />
+    <div className="skeleton h-2.75 w-full rounded-sm" />
+    <div className="skeleton h-2.75 w-3/5 rounded-sm" />
   </div>
 );
 

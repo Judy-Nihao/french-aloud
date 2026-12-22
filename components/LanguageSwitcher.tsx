@@ -64,14 +64,14 @@ export const LanguageSwitcher = ({
           alignItemWithTrigger={false}
           className="z-30 outline-none"
         >
-          <Select.Popup className="w-55 rounded-2xl bg-white p-1 shadow-floating outline-none">
+          <Select.Popup className="w-55 rounded-xl bg-white p-1 shadow-floating outline-none">
             <Select.List>
               {items.map((item) => (
                 <Select.Item
                   key={item.value}
                   value={item.value}
                   lang={item.value}
-                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm text-strong outline-none select-none data-highlighted:bg-tray data-selected:bg-tray"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm text-strong outline-none select-none data-highlighted:bg-tray data-selected:bg-tray"
                 >
                   <span aria-hidden="true" className="font-emoji text-lg/none">
                     {readingLanguages[item.value].flag}

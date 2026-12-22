@@ -30,10 +30,11 @@ export const SegmentedControl = <T extends string>({
   <div
     role="radiogroup"
     aria-label={label}
-    className="inline-flex h-8 shrink-0 gap-0.5 rounded-xl bg-tray p-0.75"
+    // Items are 8 px (design note); the tray is concentric: 8 px + 3 px inset
+    // = 11 px, which no built-in radius gives.
+    className="inline-flex h-8 shrink-0 gap-0.5 rounded-[11px] bg-tray p-0.75"
   >
     {options.map((option) => (
-      // 12 px tray radius minus the 3 px inset is 9 px; rounded-lg (8 px) is the nearest built-in.
       <label
         key={option.value}
         lang={option.lang}

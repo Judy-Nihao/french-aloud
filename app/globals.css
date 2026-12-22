@@ -60,8 +60,8 @@
   --color-male-surface: #e0e5fe;
   --color-male-text: oklch(0.42 0.14 273);
   --color-male-line: oklch(0.6 0.12 273 / 0.3);
-  --radius-sheet: 1.625rem; /* 16 px fields + 10 px sheet padding, concentric */
-  --radius-button-lg: 1.25rem; /* Listen */
+  /* 10 px text fields and voice select (design note: controls 10 px). No built-in. */
+  --radius-control: 0.625rem;
   --shadow-raised:
     inset 0 1px 0 oklch(1 0 0 / 0.95), 0 0 0 0.5px oklch(0.22 0.002 265 / 0.14),
     0 1px 2px oklch(0.18 0 0 / 0.05);
@@ -141,7 +141,7 @@ body {
 
 /* Master UI surfaces. */
 @utility sheet {
-  @apply rounded-sheet bg-linear-to-b from-white to-sheet-end shadow-sheet;
+  @apply rounded-2xl bg-linear-to-b from-white to-sheet-end shadow-sheet;
 }
 
 @utility raised {
@@ -166,7 +166,7 @@ body {
 
 /* Small button: Copy, Clear, Recent readings and the Settings square. */
 @utility btn-sm {
-  @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-control whitespace-nowrap focus-ring transition-[color,background-color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:text-disabled motion-reduce:transition-none;
+  @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-control whitespace-nowrap focus-ring transition-[color,background-color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:text-disabled motion-reduce:transition-none;
 }
 
 /* Quiet button: no surface until hovered. */

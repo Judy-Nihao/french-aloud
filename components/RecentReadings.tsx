@@ -56,7 +56,7 @@ export const RecentReadings = ({
           Recent
           <span
             aria-hidden="true"
-            className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-lg bg-tray px-1.25 text-caption font-control text-body tabular-nums shadow-badge"
+            className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-md bg-tray px-1.25 text-caption font-control text-body tabular-nums shadow-badge"
           >
             {readings.length}
           </span>
@@ -68,7 +68,7 @@ export const RecentReadings = ({
           className={`fixed inset-0 z-50 flex ${desktop ? "justify-end" : "items-end"}`}
         >
           <Drawer.Popup
-            className={`reading-drawer-popup flex flex-col bg-white text-strong shadow-floating outline-none ${desktop ? "h-full w-96 max-w-full" : "max-h-[85dvh] w-full rounded-t-sheet"}`}
+            className={`reading-drawer-popup flex flex-col bg-white text-strong shadow-floating outline-none ${desktop ? "h-full w-96 max-w-full" : "max-h-[85dvh] w-full rounded-t-2xl"}`}
           >
             <Drawer.Content className="flex min-h-0 flex-1 flex-col">
               {!desktop && (

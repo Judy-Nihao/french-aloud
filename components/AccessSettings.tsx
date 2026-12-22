@@ -62,7 +62,7 @@ export const AccessSettings = ({ access }: Props) => {
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
-          className="h-9.5 w-full rounded-2xl bg-tray px-3 text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none focus:bg-white focus:shadow-field-focus disabled:text-disabled aria-invalid:bg-error-surface motion-reduce:transition-none"
+          className="h-9.5 w-full rounded-control bg-tray px-3 text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none focus:bg-white focus:shadow-field-focus disabled:text-disabled aria-invalid:bg-error-surface motion-reduce:transition-none"
           value={access.draft}
           disabled={!access.loaded || access.busy}
           onChange={(event) => access.setDraft(event.target.value)}
