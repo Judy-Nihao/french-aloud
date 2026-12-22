@@ -30,15 +30,14 @@ export const SegmentedControl = <T extends string>({
   <div
     role="radiogroup"
     aria-label={label}
-    // Items are 8 px (design note); the tray is concentric: 8 px + 3 px inset
-    // = 11 px, which no built-in radius gives.
-    className="inline-flex h-8 shrink-0 gap-0.5 rounded-[11px] bg-tray p-0.75"
+    // Concentric: 6 px items + 4 px inset = 10 px, which no built-in radius gives.
+    className="inline-flex h-8 shrink-0 gap-0.5 rounded-[10px] bg-tray p-1"
   >
     {options.map((option) => (
       <label
         key={option.value}
         lang={option.lang}
-        className="inline-flex w-14 cursor-pointer items-center justify-center rounded-lg px-3 text-xs font-control text-muted transition-[color,background-color,box-shadow] duration-150 select-none hover:text-strong has-checked:raised has-checked:text-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-reduce:transition-none"
+        className="inline-flex w-14 cursor-pointer items-center justify-center rounded-md px-3 text-xs font-control text-muted transition-[color,background-color,box-shadow] duration-150 select-none hover:text-strong has-checked:raised has-checked:text-strong has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-reduce:transition-none"
       >
         <input
           type="radio"

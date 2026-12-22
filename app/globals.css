@@ -60,8 +60,6 @@
   --color-male-surface: #e0e5fe;
   --color-male-text: oklch(0.42 0.14 273);
   --color-male-line: oklch(0.6 0.12 273 / 0.3);
-  /* 10 px text fields and voice select (design note: controls 10 px). No built-in. */
-  --radius-control: 0.625rem;
   --shadow-raised:
     inset 0 1px 0 oklch(1 0 0 / 0.95), 0 0 0 0.5px oklch(0.22 0.002 265 / 0.14),
     0 1px 2px oklch(0.18 0 0 / 0.05);
