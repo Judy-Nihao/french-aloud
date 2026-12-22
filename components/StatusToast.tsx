@@ -23,7 +23,7 @@ export const StatusToast = ({
   return (
     <div className="pointer-events-none fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+0.75rem)] z-30 flex justify-center">
       <div
-        className={`status-toast flex max-w-md min-w-0 items-start gap-2.5 rounded-control border px-4 py-3 text-sm leading-5 shadow-drawer ${status.state === "error" ? "border-error-border bg-error-surface text-error" : "border-border bg-surface text-body"}`}
+        className={`status-toast flex max-w-md min-w-0 items-start gap-2.5 rounded-2xl px-4 py-3 text-sm/5 shadow-floating ${status.state === "error" ? "bg-error-surface text-error" : "bg-white text-body"}`}
         role={status.state === "error" ? "alert" : "status"}
       >
         <StatusIcon

@@ -25,18 +25,18 @@ export const AccessSettings = ({ access }: Props) => {
   return (
     <section
       id="access-settings-panel"
-      className="mt-5"
+      className="max-w-xl sheet p-4.5"
       aria-labelledby="access-settings-heading"
       hidden={!access.open}
     >
       <h2
         id="access-settings-heading"
-        className="text-xl font-semibold text-ink"
+        className="text-lg font-medium text-strong"
       >
         Settings
       </h2>
       <form
-        className="mt-6 grid gap-3"
+        className="mt-4 grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           void access.testAndSave();
@@ -44,11 +44,11 @@ export const AccessSettings = ({ access }: Props) => {
       >
         <label
           htmlFor="access-token"
-          className="inline-flex items-center gap-2 text-sm font-medium text-ink"
+          className="inline-flex items-center gap-2 text-sm font-medium text-strong"
           data-token-status={access.tokenStatus}
         >
           <StatusIcon
-            className={`h-5 w-5 shrink-0 ${access.tokenStatus === "ready" ? "text-success" : access.tokenStatus === "invalid" ? "text-error" : "text-muted"}`}
+            className={`size-4 shrink-0 ${access.tokenStatus === "ready" ? "text-success" : access.tokenStatus === "invalid" ? "text-error" : "text-muted"}`}
             aria-hidden="true"
           />
           Access token
@@ -62,7 +62,7 @@ export const AccessSettings = ({ access }: Props) => {
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
-          className="min-h-12 w-full rounded-control border border-border bg-surface px-4 py-3 text-ink outline-none focus:ring-2 focus:ring-focus"
+          className="h-9.5 w-full rounded-2xl bg-tray px-3 text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none focus:bg-white focus:shadow-field-focus disabled:text-disabled aria-invalid:bg-error-surface motion-reduce:transition-none"
           value={access.draft}
           disabled={!access.loaded || access.busy}
           onChange={(event) => access.setDraft(event.target.value)}
@@ -71,7 +71,7 @@ export const AccessSettings = ({ access }: Props) => {
         />
         <p
           id="access-storage-note"
-          className="max-w-prose text-sm text-secondary"
+          className="max-w-prose text-meta text-muted"
         >
           Saved in this browser for this site.
         </p>
@@ -88,7 +88,7 @@ export const AccessSettings = ({ access }: Props) => {
           </Button>
         </div>
       </form>
-      <div role="status" className="text-sm text-secondary">
+      <div role="status" className="text-meta text-muted">
         {access.message ? <p className="mt-4">{access.message}</p> : null}
       </div>
     </section>

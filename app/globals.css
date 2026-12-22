@@ -15,6 +15,10 @@
   --text-title--line-height: 1.25;
   --text-caption: 0.71875rem;
   --text-caption--line-height: 1.2;
+  /* Rounded Japanese face for furigana, as in children's readers. */
+  --font-japanese:
+    "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui,
+    sans-serif;
   /* Page behind the sheets; the dot texture is drawn on body. */
   --color-page: #f9fafa;
   --color-strong: oklch(0.21 0.0022 265);
@@ -27,6 +31,10 @@
   /* Sheets and raised buttons fade from white to this at the bottom. */
   --color-sheet-end: oklch(0.993 0.0005 265);
   --color-focus: oklch(0.246 0.0022 265);
+  /* Token check mark, and failed translation, toast and token states. */
+  --color-success: oklch(0.53 0.13 150);
+  --color-error: oklch(0.52 0.19 25);
+  --color-error-surface: var(--color-rose-50);
   /* Hairline contours, from the 0.22 ink at low alpha. */
   --color-contour: oklch(0.22 0.002 265 / 0.12);
   --color-tick: oklch(0.22 0.002 265 / 0.32);
@@ -94,76 +102,6 @@
   --shadow-pressed:
     inset 0 1px 2px -0.5px oklch(0.18 0 0 / 0.07),
     inset 0 0 0 0.5px oklch(0.22 0.002 265 / 0.12), 0 0.5px 0 oklch(1 0 0 / 0.9);
-}
-
-/* Legacy tokens from the previous palette, removed once every component moves to Master UI. */
-@theme inline {
-  /* Rounded Japanese face for the furigana card, as in children's readers. */
-  --font-japanese:
-    "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui,
-    sans-serif;
-  /* 2026-12-22 palette: neutral grays with orange, purple and lime accents. */
-  --color-canvas: #ececec;
-  --color-panel: #f7f7f7;
-  --color-panel-border: #dedede;
-  --color-surface: oklch(0.994 0.002 95);
-  --color-hover: oklch(0.955 0 0);
-  --color-soft: oklch(0.925 0 0);
-  --color-border: #e0e0e0;
-  --color-border-control: oklch(0.76 0.008 285);
-  --color-border-active: oklch(0.245 0.003 270);
-  --color-placeholder: oklch(0.49 0.004 270);
-  --color-secondary: oklch(0.46 0.004 270);
-  --color-ink: oklch(0.245 0.003 270);
-  --color-success: oklch(0.53 0.13 150);
-  --color-error: oklch(0.52 0.19 25);
-  --color-error-surface: var(--color-rose-50);
-  --color-error-border: var(--color-rose-300);
-  --color-primary-hover: oklch(0.34 0.006 270);
-  --color-control-surface: oklch(0.97 0.004 285);
-  --color-control-hover: var(--color-canvas);
-  --color-control-soft: oklch(0.925 0 0);
-  --color-control-outline: var(--color-border-control);
-  --color-control-focus: var(--color-focus);
-  --color-control-muted: var(--color-muted);
-  --color-control-secondary: var(--color-secondary);
-  --color-control-body: var(--color-body);
-  --color-control-strong: var(--color-strong);
-  --color-control-ink: var(--color-ink);
-  /* Lime: Recent readings tab and the playing Read aloud button. */
-  --color-tab: #c6f24a;
-  --color-tab-hover: #b9e43c;
-  --color-tab-active: #acd630;
-  /* Purple: the page title. */
-  --color-brand: #a96ff0;
-  --color-playing: var(--color-tab);
-  --color-playing-hover: var(--color-tab-hover);
-  --color-playing-active: var(--color-tab-active);
-  /* Translation card. */
-  --color-translate-surface: #f1fad3;
-  --color-translate-border: #d5eb95;
-  /* Japanese furigana card. */
-  --color-furigana-surface: #eeeeee;
-  --color-furigana-border: #d6d6d6;
-  /* Orange: female voices. */
-  --color-female-label: #ffe6d4;
-  --color-female-ink: #8a3a0a;
-  --color-female-border: #f7c9a6;
-  --color-female-selected: #b4520f;
-  /* Purple: male voices. */
-  --color-male-label: #e3e0fb;
-  --color-male-ink: #3d33a6;
-  --color-male-border: #ccc8f5;
-  --color-male-selected: #5a4fd0;
-  --shadow-control: 0 1px 2px oklch(0.245 0.003 270 / 0.04);
-  --shadow-selection: 0 4px 12px -3px oklch(0.25 0.008 270 / 0.16);
-  --shadow-panel:
-    0 8px 24px -12px oklch(0.25 0.015 285 / 0.12),
-    0 2px 6px oklch(0.25 0.015 285 / 0.025);
-  --shadow-drawer: 0 4px 16px oklch(0.245 0.003 270 / 0.06);
-  --radius-panel: 1.5rem;
-  --radius-section: 1rem;
-  --radius-control: 0.75rem;
 }
 
 :root {

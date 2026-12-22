@@ -165,15 +165,12 @@ export const FrenchReader = () => {
         </h1>
       </header>
       <AccessSettings access={access} />
-      <section
-        id="reading-panel"
-        aria-label="Reading"
-        hidden={access.open}
-        className="mt-5"
-      >
-        {/* Desktop: text and translation on the left, voice and speed on the right.
-            Flex lives on this wrapper so it never overrides the section's `hidden`. */}
-        <div className="lg:flex lg:items-start lg:gap-10">
+      <section id="reading-panel" aria-label="Reading" hidden={access.open}>
+        {/* Desktop: text and translation on the left, a 380 px column of voice and
+            speed on the right. Flex lives on this wrapper so it never overrides
+            the section's `hidden`. Columns stretch so, in French, the Translate
+            sheet can grow to end level with the speed sheet. */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch lg:gap-8">
           <div className="flex flex-col gap-3 lg:min-w-0 lg:flex-1">
             <div className="sheet p-2.5">
               <textarea
@@ -230,7 +227,7 @@ export const FrenchReader = () => {
               </div>
             </div>
             {access.loaded && !access.allowed ? (
-              <p className="mt-3 px-1.5 text-meta text-muted">
+              <p className="px-1.5 text-meta text-muted">
                 Add an access token in Settings to read aloud and translate.
               </p>
             ) : null}
@@ -270,43 +267,40 @@ export const FrenchReader = () => {
             ) : null}
 
             <TranslationPreview
+              className={language === "fr" ? "lg:flex-1" : ""}
               active={translation.active}
               state={translation.state}
               onRetry={translation.retry}
             />
           </div>
 
-          <div className="lg:w-90 lg:shrink-0">
-            <div className="mt-5 lg:mt-0">
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1">
-                {(["female", "male"] as const).map((gender) => (
-                  <VoiceCard
-                    key={gender}
-                    gender={gender}
-                    selectedVoiceId={selectedVoiceId}
-                    onSelect={(voiceId) => {
-                      setSelectedVoiceId(voiceId);
-                      setStatus(null);
-                      setCacheStatus(null);
-                    }}
-                  />
-                ))}
-              </div>
+          <div className="flex flex-col gap-3 lg:w-95 lg:shrink-0">
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1">
+              {(["female", "male"] as const).map((gender) => (
+                <VoiceCard
+                  key={gender}
+                  gender={gender}
+                  selectedVoiceId={selectedVoiceId}
+                  onSelect={(voiceId) => {
+                    setSelectedVoiceId(voiceId);
+                    setStatus(null);
+                    setCacheStatus(null);
+                  }}
+                />
+              ))}
             </div>
 
             <SpeechSpeedControl value={speed} onChange={setSpeed} />
-
-            <div aria-live="polite">
-              {cacheStatus ? (
-                <p className="mt-3 font-medium text-control-muted md:text-xs">
-                  API ·{" "}
-                  {cacheStatus === "hit"
-                    ? "Cached audio"
-                    : "New audio generated"}
-                </p>
-              ) : null}
-            </div>
           </div>
+        </div>
+
+        <div aria-live="polite">
+          {cacheStatus ? (
+            <p className="mx-1.5 mt-2 text-meta text-muted">
+              API ·{" "}
+              {cacheStatus === "hit" ? "Cached audio" : "New audio generated"}
+            </p>
+          ) : null}
         </div>
       </section>
       <StatusToast status={status} />

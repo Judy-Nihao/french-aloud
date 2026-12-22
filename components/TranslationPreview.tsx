@@ -83,6 +83,8 @@ export const TranslationPlaceholder = ({
 };
 
 type PreviewProps = {
+  /** Layout from the caller, such as growing to fill the column. */
+  className?: string;
   /** True when there is text and translation is allowed. */
   active: boolean;
   state: TranslationState;
@@ -95,6 +97,7 @@ type PreviewProps = {
  * useTranslation), so switching 中／EN never refetches.
  */
 export const TranslationPreview = ({
+  className = "",
   active,
   state,
   onRetry,
@@ -107,7 +110,7 @@ export const TranslationPreview = ({
     <section
       aria-labelledby="translation-heading"
       aria-busy={loading || undefined}
-      className="sheet p-4.5"
+      className={`sheet p-4.5 ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
