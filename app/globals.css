@@ -80,6 +80,9 @@
     0 4px 8px -4px oklch(0.18 0 0 / 0.14);
   /* Lime Read aloud edge. */
   --shadow-accent: inset 0 0 0 1px oklch(0.8 0.17 125 / 0.5);
+  /* Voice category chips: 0.5 px inner hairline in the category color. */
+  --shadow-female-chip: inset 0 0 0 0.5px oklch(0.55 0.1781 36.7 / 0.3);
+  --shadow-male-chip: inset 0 0 0 0.5px oklch(0.6 0.12 273 / 0.3);
   /* Count badge hairline. */
   --shadow-badge: inset 0 0 0 0.5px oklch(0.22 0.002 265 / 0.12);
   /* Focused field: mark-colored contour plus a soft 3.5 px halo. */

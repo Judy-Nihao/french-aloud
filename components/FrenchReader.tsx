@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { ArrowLeft, ChevronDown, Eraser, Settings } from "lucide-react";
+import { ArrowLeft, Eraser, Settings } from "lucide-react";
 import { AccessSettings } from "@/components/AccessSettings";
 import { useAccessToken } from "@/components/useAccessToken";
 import { PlayAudioButton } from "@/components/PlayAudioButton";
@@ -27,7 +27,8 @@ import {
   type Reading,
 } from "@/lib/reading-history";
 
-import { voices, defaultVoiceId, type VoiceGender } from "@/lib/voices";
+import { voices, defaultVoiceId } from "@/lib/voices";
+import { VoiceCard } from "@/components/VoiceCard";
 
 const languageOptions = (["fr", "ja"] as const).map((value) => ({
   value,
@@ -35,38 +36,6 @@ const languageOptions = (["fr", "ja"] as const).map((value) => ({
   name: readingLanguages[value].name,
   lang: value,
 }));
-
-const voiceGroups: Array<{
-  gender: VoiceGender;
-  label: string;
-  labelClassName: string;
-  /** Both cards keep their accent border; the "Selected" label marks the active one. */
-  cardClassName: string;
-  selectedLabelClassName: string;
-  controlClassName: string;
-  placeholder: string;
-}> = [
-  {
-    controlClassName:
-      "border-female-border focus:border-female-selected focus:ring-female-label",
-    gender: "female",
-    label: "Female voices",
-    labelClassName: "bg-female-label text-female-ink",
-    cardClassName: "border-female-border",
-    selectedLabelClassName: "text-female-selected",
-    placeholder: "Choose a female voice",
-  },
-  {
-    controlClassName:
-      "border-male-border focus:border-male-selected focus:ring-male-label",
-    gender: "male",
-    label: "Male voices",
-    labelClassName: "bg-male-label text-male-ink",
-    cardClassName: "border-male-border",
-    selectedLabelClassName: "text-male-selected",
-    placeholder: "Choose a male voice",
-  },
-];
 
 export const FrenchReader = () => {
   const editorRef = useRef<HTMLTextAreaElement>(null);
@@ -309,70 +278,19 @@ export const FrenchReader = () => {
 
           <div className="lg:w-90 lg:shrink-0">
             <div className="mt-5 lg:mt-0">
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 lg:gap-3">
-                {voiceGroups.map((group) => {
-                  const groupVoices = voices.filter(
-                    (voice) => voice.gender === group.gender,
-                  );
-                  const selectId = `${group.gender}-voice`;
-                  const selectedGroupVoice = groupVoices.some(
-                    (voice) => voice.id === selectedVoiceId,
-                  )
-                    ? selectedVoiceId
-                    : "";
-                  const isSelected = Boolean(selectedGroupVoice);
-
-                  return (
-                    <div
-                      key={group.gender}
-                      className={`rounded-control border bg-surface p-3 ${group.cardClassName}`}
-                      aria-current={isSelected ? "true" : undefined}
-                    >
-                      <div className="mb-2 flex min-h-8 items-center justify-between gap-3">
-                        <label
-                          className={`inline-flex min-h-8 items-center rounded-md px-3 py-1.5 font-medium md:text-sm ${group.labelClassName}`}
-                          htmlFor={selectId}
-                        >
-                          {group.label}
-                        </label>
-
-                        {isSelected ? (
-                          <span
-                            className={`font-semibold md:text-xs ${group.selectedLabelClassName}`}
-                          >
-                            Selected
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="relative">
-                        <select
-                          id={selectId}
-                          className={`min-h-12 w-full cursor-pointer appearance-none rounded-lg border bg-control-surface px-4 py-3 pr-11 font-medium text-control-ink transition-colors duration-150 outline-none hover:bg-control-hover focus:ring-2 md:text-sm ${group.controlClassName}`}
-                          value={selectedGroupVoice ?? ""}
-                          onChange={(event) => {
-                            setSelectedVoiceId(event.target.value);
-                            setStatus(null);
-                            setCacheStatus(null);
-                          }}
-                        >
-                          <option value="" disabled>
-                            {group.placeholder}
-                          </option>
-                          {groupVoices.map((voice) => (
-                            <option key={voice.id} value={voice.id}>
-                              {voice.name}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-control-muted"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1">
+                {(["female", "male"] as const).map((gender) => (
+                  <VoiceCard
+                    key={gender}
+                    gender={gender}
+                    selectedVoiceId={selectedVoiceId}
+                    onSelect={(voiceId) => {
+                      setSelectedVoiceId(voiceId);
+                      setStatus(null);
+                      setCacheStatus(null);
+                    }}
+                  />
+                ))}
               </div>
             </div>
 

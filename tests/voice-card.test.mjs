@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { loadTs } from "./load-ts.mjs";
+
+const { voices } = loadTs("../lib/voices.ts");
+const { VoiceCard } = loadTs("../components/VoiceCard.tsx", {
+  "@/lib/voices": loadTs("../lib/voices.ts"),
+});
+
+const victoria = voices.find((voice) => voice.name.startsWith("Victoria"));
+const render = (gender) =>
+  renderToStaticMarkup(
+    createElement(VoiceCard, {
+      gender,
+      selectedVoiceId: victoria.id,
+      onSelect: () => {},
+    }),
+  );
+
+test("the card with the voice in use shows it, says Selected and is outlined", () => {
+  const html = render("female");
+  assert.match(html, /aria-label="Female voices"/);
+  assert.match(html, /aria-current="true"/);
+  assert.match(html, />Selected</);
+  assert.match(html, /outline-female-line/);
+  assert.match(html, />Victoria - Warm and calm</);
+  assert.doesNotMatch(html, /Choose a female voice|undefined|\[object/);
+});
+
+test("the other card shows its placeholder without Selected or an outline", () => {
+  const html = render("male");
+  assert.match(html, /aria-label="Male voices"/);
+  assert.match(html, />Choose a male voice</);
+  assert.doesNotMatch(html, /aria-current|>Selected<|outline-male-line/);
+});

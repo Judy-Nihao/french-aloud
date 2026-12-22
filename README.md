@@ -25,15 +25,15 @@ Try the live demo: https://french-aloud.judychen.dev
 
 ## Built with
 
-| Role                        | Technology                                   |
-| --------------------------- | -------------------------------------------- |
-| Application                 | Next.js, React, TypeScript                   |
-| Interface styling           | Tailwind CSS                                 |
-| History drawer interactions | Base UI                                      |
-| Icons                       | Lucide React                                 |
-| Playback icon animation     | CSS keyframes on the Lucide Audio Lines icon |
-| Speech generation           | ElevenLabs                                   |
-| Hosting                     | Vercel                                       |
+| Role                    | Technology                                   |
+| ----------------------- | -------------------------------------------- |
+| Application             | Next.js, React, TypeScript                   |
+| Interface styling       | Tailwind CSS                                 |
+| Drawer and voice menu   | Base UI                                      |
+| Icons                   | Lucide React                                 |
+| Playback icon animation | CSS keyframes on the Lucide Audio Lines icon |
+| Speech generation       | ElevenLabs                                   |
+| Hosting                 | Vercel                                       |
 
-The interface combines Base UI drawer interactions with custom Tailwind styling.
+The interface combines Base UI drawer and select interactions with custom Tailwind styling.
 The playback icon and browser tab icon share the same Audio Lines shape.
