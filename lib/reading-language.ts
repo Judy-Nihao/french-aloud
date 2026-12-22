@@ -21,7 +21,7 @@ export const readingLanguages = {
 
 /**
  * The sample sentence for each language. It is the editor placeholder, and
- * while the editor is empty the cards and Read aloud use it. Its translation
+ * while the editor is empty the cards and Listen use it. Its translation
  * and furigana are fixed here, so opening the page sends no translation
  * request.
  */
@@ -51,7 +51,7 @@ export const samples = {
   { text: string; translation: Translation }
 >;
 
-/** What the cards and Read aloud use: the typed text, or the sample. */
+/** What the cards and Listen use: the typed text, or the sample. */
 export const effectiveText = (text: string, language: ReadingLanguage) =>
   text.trim() || samples[language].text;
 

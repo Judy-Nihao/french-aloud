@@ -79,7 +79,7 @@ export const FrenchReader = () => {
     }
   };
   const languageCopy = readingLanguages[language];
-  // Empty editor: the cards and Read aloud use the sample sentence.
+  // Empty editor: the cards and Listen use the sample sentence.
   const readingText = effectiveText(text, language);
   const translation = useTranslation({
     text: readingText,

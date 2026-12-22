@@ -92,7 +92,7 @@ type PreviewProps = {
 };
 
 /**
- * Translation card below Read aloud. It is always shown; while inactive it
+ * Translation card below Listen. It is always shown; while inactive it
  * shows a placeholder. One request returns both languages (see
  * useTranslation), so switching 中／EN never refetches.
  */
