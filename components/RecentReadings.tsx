@@ -51,11 +51,12 @@ export const RecentReadings = ({
           />
         </svg>
         <span className="relative inline-flex items-center gap-1.5">
-          <History className="size-4" aria-hidden="true" />
+          {/* 14 px: Master UI .icon draws this size, whatever the SVG width says. */}
+          <History className="size-3.5" aria-hidden="true" />
           Recent
           <span
             aria-hidden="true"
-            className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-md bg-tray px-1.25 text-caption font-control text-body tabular-nums shadow-badge"
+            className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-md bg-tray px-1.25 text-badge font-control text-body tabular-nums shadow-badge"
           >
             {readings.length}
           </span>

@@ -67,7 +67,7 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-4.5 min-w-5 items-center justify-center rounded-md bg-strong px-1.25 text-caption font-control text-white"
+            className="inline-flex h-4.5 min-w-5 items-center justify-center rounded-md bg-strong px-1.25 text-badge font-control text-white"
           >
             あ
           </span>

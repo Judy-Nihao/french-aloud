@@ -21,6 +21,9 @@
   --text-title--line-height: 1.25;
   --text-caption: 0.71875rem;
   --text-caption--line-height: 1.2;
+  /* Small badges (あ, the Recent count): Master UI badge-sm, 10.5 px. */
+  --text-badge: 0.65625rem;
+  --text-badge--line-height: 1.2;
   /* Rounded Japanese face for furigana, as in children's readers. */
   --font-japanese:
     "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui,
