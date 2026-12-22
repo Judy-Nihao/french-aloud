@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { sampleTranslation } from "@/lib/reading-language";
 import {
   createTranslationLoader,
   type TranslationSource,
@@ -19,6 +20,8 @@ type Options = {
  * Japanese, the Furigana card both read this state. Keep the caller mounted
  * across text changes so the loader can cancel stale requests.
  */
+const noop = () => {};
+
 export const useTranslation = ({
   text,
   source,
@@ -30,13 +33,24 @@ export const useTranslation = ({
     createTranslationLoader({ onChange: setState }),
   );
   const clean = text.trim();
-  const active = Boolean(clean) && !disabled;
+  // The sample sentence has a fixed translation: no request, no token needed.
+  const sample = useMemo(
+    () => sampleTranslation(clean, source),
+    [clean, source],
+  );
+  const fetching = Boolean(clean) && !disabled && !sample;
 
   useEffect(() => {
-    if (active) loader.load(clean, accessToken, source);
+    if (fetching) loader.load(clean, accessToken, source);
     else loader.cancel();
-  }, [loader, active, clean, accessToken, source]);
+  }, [loader, fetching, clean, accessToken, source]);
   useEffect(() => () => loader.cancel(), [loader]);
 
-  return { state, active, retry: loader.retry };
+  if (sample)
+    return {
+      state: { status: "success", text: clean, translation: sample } as const,
+      active: true,
+      retry: noop,
+    };
+  return { state, active: fetching, retry: loader.retry };
 };

@@ -16,7 +16,9 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useTranslation } from "@/components/useTranslation";
 import {
   LANGUAGE_KEY,
+  effectiveText,
   parseReadingLanguage,
+  samples,
   readingLanguages,
   type ReadingLanguage,
 } from "@/lib/reading-language";
@@ -71,6 +73,9 @@ export const FrenchReader = () => {
   }, []);
 
   const changeLanguage = (next: ReadingLanguage) => {
+    // An untouched sample gives way to the new language's sample.
+    if (next !== language && text.trim() === samples[language].text)
+      setText("");
     setLanguage(next);
     setStatus(null);
     setCacheStatus(null);
@@ -81,8 +86,10 @@ export const FrenchReader = () => {
     }
   };
   const languageCopy = readingLanguages[language];
+  // Empty editor: the cards and Read aloud use the sample sentence.
+  const readingText = effectiveText(text, language);
   const translation = useTranslation({
-    text,
+    text: readingText,
     source: language,
     accessToken: access.token,
     disabled: !access.allowed,
@@ -179,7 +186,7 @@ export const FrenchReader = () => {
                 lang={language}
                 id="french-text"
                 className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-2xl bg-transparent px-3 py-1.25 text-base/7 text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
-                placeholder={languageCopy.placeholder}
+                placeholder={samples[language].text}
                 rows={3}
                 value={text}
                 onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -239,7 +246,7 @@ export const FrenchReader = () => {
               accessToken={access.token}
               disabled={!access.allowed}
               onAccessError={access.onAccessError}
-              text={text}
+              text={readingText}
               voiceId={selectedVoice?.id ?? null}
               voiceName={selectedVoice?.name ?? null}
               speed={speed}

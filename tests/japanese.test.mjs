@@ -353,16 +353,18 @@ const { useTranslation } = loadTs("../components/useTranslation.ts", {
   "@/lib/translation-client": loadTs("../lib/translation-client.ts", {
     "@/lib/access-client": loadTs("../lib/access-client.ts"),
   }),
+  "@/lib/reading-language": loadTs("../lib/reading-language.ts"),
 });
-const activeFor = (options) => {
+const translationFor = (options) => {
   let result;
   const Probe = () => {
     result = useTranslation(options);
     return null;
   };
   renderToStaticMarkup(createElement(Probe));
-  return result.active;
+  return result;
 };
+const activeFor = (options) => translationFor(options).active;
 
 test("translation is inactive for blank text or without access", () => {
   const base = {
@@ -374,6 +376,64 @@ test("translation is inactive for blank text or without access", () => {
   assert.equal(activeFor(base), true);
   assert.equal(activeFor({ ...base, text: "  \n " }), false);
   assert.equal(activeFor({ ...base, disabled: true }), false);
+});
+
+// ---- sample sentences (Master UI entry, 2026-12-22) ------------------------
+
+const { samples, effectiveText, sampleTranslation } = loadTs(
+  "../lib/reading-language.ts",
+);
+
+test("an empty editor reads and translates the sample of its language", () => {
+  assert.equal(effectiveText("", "fr"), samples.fr.text);
+  assert.equal(effectiveText("  \n ", "ja"), samples.ja.text);
+  assert.equal(effectiveText(" Merci ", "fr"), "Merci");
+});
+
+test("the sample translation is fixed, and its furigana rebuilds the sentence", () => {
+  assert.equal(sampleTranslation("Merci", "fr"), null);
+  // A sample only counts in its own language.
+  assert.equal(sampleTranslation(samples.fr.text, "ja"), null);
+  const fr = sampleTranslation(` ${samples.fr.text} `, "fr");
+  assert.equal(fr.zh, "我想要一根法棍麵包，麻煩您了。");
+  assert.equal(fr.en, "I'd like a baguette, please.");
+  assert.equal(fr.segments, undefined);
+  const ja = sampleTranslation(samples.ja.text, "ja");
+  assert.equal(
+    ja.segments.map((segment) => segment.text).join(""),
+    samples.ja.text,
+  );
+  assert.deepEqual(
+    ja.segments
+      .filter((segment) => segment.reading)
+      .map((segment) => segment.reading),
+    ["きょう", "てんき"],
+  );
+  // Callers get a copy, so the shared sample cannot be changed.
+  ja.segments[0].reading = "x";
+  assert.equal(
+    sampleTranslation(samples.ja.text, "ja").segments[0].reading,
+    "きょう",
+  );
+});
+
+test("the sample is a finished translation even without an access token", () => {
+  for (const source of ["fr", "ja"]) {
+    const result = translationFor({
+      text: samples[source].text,
+      source,
+      accessToken: "",
+      disabled: true,
+    });
+    assert.equal(result.active, true);
+    assert.equal(result.state.status, "success");
+    assert.equal(result.state.translation.zh, samples[source].translation.zh);
+  }
+  // Any other text still waits for access.
+  assert.equal(
+    activeFor({ text: "Merci", source: "fr", accessToken: "", disabled: true }),
+    false,
+  );
 });
 
 // ---- okurigana and line breaks (iPhone report, 2026-12-22) ------------------
