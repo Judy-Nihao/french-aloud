@@ -380,9 +380,23 @@ test("translation is inactive for blank text or without access", () => {
 
 // ---- sample sentences (Master UI entry, 2026-12-22) ------------------------
 
-const { samples, effectiveText, sampleTranslation } = loadTs(
+const { samples, effectiveText, sampleTranslation, textAfterSwitch } = loadTs(
   "../lib/reading-language.ts",
 );
+
+test("an untouched sample swaps to the other language's sample; anything else stays", () => {
+  assert.equal(textAfterSwitch(samples.fr.text, "fr", "ja"), samples.ja.text);
+  assert.equal(
+    textAfterSwitch(` ${samples.ja.text}\n`, "ja", "fr"),
+    samples.fr.text,
+  );
+  // Edited text, empty text and a switch to the same language are kept.
+  assert.equal(textAfterSwitch("Merci", "fr", "ja"), "Merci");
+  assert.equal(textAfterSwitch("", "fr", "ja"), "");
+  assert.equal(textAfterSwitch(samples.fr.text, "fr", "fr"), samples.fr.text);
+  // The other language's sample is not "untouched" in this language.
+  assert.equal(textAfterSwitch(samples.ja.text, "fr", "ja"), samples.ja.text);
+});
 
 test("an empty editor reads and translates the sample of its language", () => {
   assert.equal(effectiveText("", "fr"), samples.fr.text);

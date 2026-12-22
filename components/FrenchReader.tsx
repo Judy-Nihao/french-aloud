@@ -19,6 +19,7 @@ import {
   effectiveText,
   parseReadingLanguage,
   samples,
+  textAfterSwitch,
   readingLanguages,
   type ReadingLanguage,
 } from "@/lib/reading-language";
@@ -34,7 +35,8 @@ import { VoiceCard } from "@/components/VoiceCard";
 
 export const FrenchReader = () => {
   const editorRef = useRef<HTMLTextAreaElement>(null);
-  const [text, setText] = useState("");
+  // The page opens with the French sample as real, editable text.
+  const [text, setText] = useState<string>(samples.fr.text);
   const [language, setLanguage] = useState<ReadingLanguage>("fr");
   const [selectedVoiceId, setSelectedVoiceId] = useState(defaultVoiceId);
   const [status, setStatus] = useState<StatusToastMessage | null>(null);
@@ -59,16 +61,16 @@ export const FrenchReader = () => {
       setStorageError(true);
     }
     try {
-      setLanguage(parseReadingLanguage(localStorage.getItem(LANGUAGE_KEY)));
+      const saved = parseReadingLanguage(localStorage.getItem(LANGUAGE_KEY));
+      setLanguage(saved);
+      setText((current) => textAfterSwitch(current, "fr", saved));
     } catch {
       // Without storage the page stays in French for this visit.
     }
   }, []);
 
   const changeLanguage = (next: ReadingLanguage) => {
-    // An untouched sample gives way to the new language's sample.
-    if (next !== language && text.trim() === samples[language].text)
-      setText("");
+    setText((current) => textAfterSwitch(current, language, next));
     setLanguage(next);
     setStatus(null);
     setCacheStatus(null);

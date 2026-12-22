@@ -20,8 +20,9 @@ export const readingLanguages = {
 } as const satisfies Record<ReadingLanguage, object>;
 
 /**
- * The sample sentence for each language. It is the editor placeholder, and
- * while the editor is empty the cards and Listen use it. Its translation
+ * The sample sentence for each language. The editor opens with it as real,
+ * editable text and also uses it as the placeholder; while the editor is
+ * empty the cards and Listen use it. Its translation
  * and furigana are fixed here, so opening the page sends no translation
  * request.
  */
@@ -54,6 +55,14 @@ export const samples = {
 /** What the cards and Listen use: the typed text, or the sample. */
 export const effectiveText = (text: string, language: ReadingLanguage) =>
   text.trim() || samples[language].text;
+
+/** Switching language: an untouched sample becomes the new language's sample. */
+export const textAfterSwitch = (
+  text: string,
+  from: ReadingLanguage,
+  to: ReadingLanguage,
+) =>
+  from !== to && text.trim() === samples[from].text ? samples[to].text : text;
 
 /** The fixed translation when the text is the sample, else null. */
 export const sampleTranslation = (
