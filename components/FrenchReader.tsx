@@ -112,11 +112,13 @@ export const FrenchReader = () => {
       <header>
         <nav
           aria-label="App"
-          className="flex h-8 items-center justify-between gap-3 px-1.5 md:px-0"
+          className="flex h-9.5 items-center justify-between gap-3 px-1.5 md:px-0"
         >
           <button
             type="button"
-            className="btn-sm size-8 btn-quiet px-0"
+            // 38 px square with a 10 px radius, as Master UI default buttons;
+            // no built-in radius is 10 px.
+            className="btn-sm size-9.5 rounded-[10px] btn-quiet px-0"
             aria-label={access.open ? "Back to reading" : "Settings"}
             aria-expanded={access.open}
             aria-controls="access-settings-panel"
@@ -126,15 +128,15 @@ export const FrenchReader = () => {
             }}
           >
             {access.open ? (
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              <ArrowLeft className="size-5" aria-hidden="true" />
             ) : (
-              <Settings className="size-3.5" aria-hidden="true" />
+              <Settings className="size-5" aria-hidden="true" />
             )}
           </button>
         </nav>
         {/* Stacked above the editor; only the switch itself takes clicks, so
             the Recent tab beside it stays reachable. */}
-        <div className="pointer-events-none relative z-10 mx-1.5 mt-8 mb-4 md:mx-0">
+        <div className="pointer-events-none relative z-10 mx-1.5 mt-8 mb-2 md:mx-0">
           <LanguageSwitcher value={language} onChange={changeLanguage} />
         </div>
       </header>
