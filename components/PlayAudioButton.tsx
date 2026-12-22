@@ -61,23 +61,26 @@ export const PlayAudioButton = ({
     }
     void play({ text: text.trim(), voiceId, language }, voiceName);
   };
+  const playing = state === "playing";
   return (
     <button
       type="button"
-      data-playing={state === "playing" ? "true" : undefined}
-      className="mt-6 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-control bg-ink px-4 py-3 font-medium text-surface transition-colors duration-200 hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-panel focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-border-control disabled:text-secondary data-[playing=true]:bg-playing data-[playing=true]:text-ink data-[playing=true]:hover:bg-playing-hover data-[playing=true]:active:bg-playing-active motion-reduce:transition-none md:text-sm"
+      aria-busy={busy || undefined}
+      aria-pressed={playing || undefined}
+      aria-label={playing ? "Reading aloud, press to stop" : undefined}
+      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-button-lg bg-linear-to-b from-primary to-primary-end px-5 text-title font-control text-on-primary shadow-primary focus-ring transition-[color,background-color,box-shadow,translate] duration-150 enabled:hover:bg-accent enabled:hover:bg-none enabled:hover:text-on-accent enabled:hover:shadow-accent enabled:active:translate-y-px enabled:active:bg-accent-active enabled:active:bg-none disabled:cursor-not-allowed disabled:bg-tray disabled:bg-none disabled:text-disabled disabled:shadow-none aria-busy:bg-accent aria-busy:bg-none aria-busy:text-on-accent aria-busy:shadow-accent motion-reduce:transition-none motion-reduce:enabled:active:translate-y-0"
       onClick={handleClick}
       disabled={disabled && !busy}
     >
-      {state === "playing" ? (
+      {playing ? (
         <AudioLinesIcon />
       ) : (
-        <ActionIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <ActionIcon className="size-4.5 shrink-0" aria-hidden="true" />
       )}
       {state === "loading"
         ? "Cancel"
-        : state === "playing"
-          ? "Stop"
+        : playing
+          ? "Reading aloud…"
           : "Read aloud"}
     </button>
   );

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-export function CopyTextButton({ text }: { text: string }) {
+export const CopyTextButton = ({ text }: { text: string }) => {
   const [status, setStatus] = useState("Copy");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -15,7 +15,6 @@ export function CopyTextButton({ text }: { text: string }) {
   );
   return (
     <Button
-      variant="quiet"
       disabled={!text.trim()}
       onClick={async () => {
         if (timer.current) clearTimeout(timer.current);
@@ -29,11 +28,11 @@ export function CopyTextButton({ text }: { text: string }) {
       }}
     >
       {status === "Copied" ? (
-        <Check className="h-4 w-4" aria-hidden="true" />
+        <Check className="size-3.5" aria-hidden="true" />
       ) : (
-        <Copy className="h-4 w-4" aria-hidden="true" />
+        <Copy className="size-3.5" aria-hidden="true" />
       )}
       <span aria-live="polite">{status}</span>
     </Button>
   );
-}
+};

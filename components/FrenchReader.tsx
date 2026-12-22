@@ -205,16 +205,16 @@ export const FrenchReader = () => {
         {/* Desktop: text and translation on the left, voice and speed on the right.
             Flex lives on this wrapper so it never overrides the section's `hidden`. */}
         <div className="lg:flex lg:items-start lg:gap-10">
-          <div className="lg:min-w-0 lg:flex-1">
-            <div className="rounded-control border border-border bg-surface shadow-control focus-within:border-muted focus-within:ring-4 focus-within:ring-soft">
+          <div className="flex flex-col gap-3 lg:min-w-0 lg:flex-1">
+            <div className="sheet p-2.5">
               <textarea
                 ref={editorRef}
                 aria-label={languageCopy.textLabel}
                 lang={language}
                 id="french-text"
-                className="block field-sizing-content min-h-32 w-full resize-none overflow-y-auto rounded-t-control bg-transparent px-4 pt-4 pb-2 leading-8 text-ink outline-none placeholder:text-placeholder md:text-lg lg:min-h-50"
+                className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-2xl bg-transparent px-3 py-1.25 text-base/7 text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
                 placeholder={languageCopy.placeholder}
-                rows={4}
+                rows={3}
                 value={text}
                 onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
                   setText(event.target.value);
@@ -244,7 +244,7 @@ export const FrenchReader = () => {
                   setText(event.currentTarget.value.trim());
                 }}
               />
-              <div className="flex flex-wrap items-center justify-end gap-1 px-2 pb-2">
+              <div className="mt-2 flex flex-wrap items-center justify-end gap-1">
                 <CopyTextButton key={editorContentKey} text={text} />
                 <Button
                   disabled={!text}
@@ -255,13 +255,13 @@ export const FrenchReader = () => {
                     editorRef.current?.focus();
                   }}
                 >
-                  <Eraser className="h-4 w-4" aria-hidden="true" />
+                  <Eraser className="size-3.5" aria-hidden="true" />
                   Clear
                 </Button>
               </div>
             </div>
             {access.loaded && !access.allowed ? (
-              <p className="mt-3 text-sm text-secondary">
+              <p className="mt-3 px-1.5 text-muted text-secondary">
                 Add an access token in Settings to read aloud and translate.
               </p>
             ) : null}
