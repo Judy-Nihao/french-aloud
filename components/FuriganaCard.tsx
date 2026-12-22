@@ -32,7 +32,7 @@ const FuriganaBody = ({ active, state }: FuriganaCardProps) => {
   return (
     <p
       lang="ja"
-      className="furigana-text font-japanese text-xl/12 tracking-wide wrap-break-word text-ink md:text-2xl/14"
+      className="furigana-text font-japanese text-xl/12 tracking-wide wrap-break-word whitespace-pre-wrap text-ink md:text-2xl/14"
     >
       {state.translation.segments.map((segment, index) =>
         segment.reading ? (

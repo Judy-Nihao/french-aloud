@@ -49,7 +49,9 @@ const instructions: Record<TranslationSource, string> = {
     "and into natural English (en). Keep the meaning and register; do not " +
     "explain or add notes. Keep proper names as written. Also split the " +
     "original Japanese text into segments for furigana: give every word that " +
-    "contains kanji its reading in hiragana, as read in this context, and set " +
+    "contains kanji its reading in hiragana, as read in this context; keep " +
+    "okurigana and other kana in their own segments, so 狙いました is 狙 (ねら) " +
+    "then いました (null). Set " +
     "reading to null for kana, punctuation, numbers and Latin letters. Joining " +
     "every segment's text in order must rebuild the original text exactly, " +
     "including spaces and punctuation.",
@@ -151,6 +153,45 @@ const httpFailure = (response: Response, payload: ResponsesPayload | null) => {
   return failure("failed", detail, retryable, retryAfterMs);
 };
 
+const kana = /^[\u3041-\u309f\u30a0-\u30ff]$/;
+
+/**
+ * Moves kana that the text and its reading share at either end out of the
+ * reading: 狙いました／ねらいました becomes 狙(ねら) + いました. Ruby then
+ * covers only the kanji, which also keeps WebKit from shifting long readings.
+ */
+const splitOkurigana = (text: string, reading: string): FuriganaSegment[] => {
+  const chars = [...text];
+  const sounds = [...reading];
+  let start = 0;
+  let end = 0;
+  const isShared = (a?: string, b?: string) =>
+    a !== undefined && a === b && kana.test(a);
+  while (
+    chars.length - start - end > 1 &&
+    sounds.length - start - end > 1 &&
+    isShared(chars[start], sounds[start])
+  )
+    start++;
+  while (
+    chars.length - start - end > 1 &&
+    sounds.length - start - end > 1 &&
+    isShared(chars.at(-1 - end), sounds.at(-1 - end))
+  )
+    end++;
+  const core = {
+    text: chars.slice(start, chars.length - end).join(""),
+    reading: sounds.slice(start, sounds.length - end).join(""),
+  };
+  return [
+    ...(start ? [{ text: chars.slice(0, start).join(""), reading: null }] : []),
+    core,
+    ...(end
+      ? [{ text: chars.slice(chars.length - end).join(""), reading: null }]
+      : []),
+  ];
+};
+
 /**
  * Readings must line up with the text, so segments that do not rebuild it
  * are rejected (and retried once) instead of showing misplaced furigana.
@@ -165,9 +206,11 @@ const parseSegments = (value: unknown, text: string): FuriganaSegment[] => {
     );
   if (!valid)
     throw failure("failed", "OpenAI returned unusable furigana.", true);
-  const segments = (value as FuriganaSegment[]).map(({ text, reading }) => {
+  const segments = (value as FuriganaSegment[]).flatMap(({ text, reading }) => {
     const clean = reading?.trim();
-    return { text, reading: clean && clean !== text ? clean : null };
+    return clean && clean !== text
+      ? splitOkurigana(text, clean)
+      : [{ text, reading: null }];
   });
   if (segments.map((segment) => segment.text).join("") !== text)
     throw failure(

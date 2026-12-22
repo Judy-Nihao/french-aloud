@@ -371,3 +371,55 @@ test("translation is inactive for blank text or without access", () => {
   assert.equal(activeFor({ ...base, text: "  \n " }), false);
   assert.equal(activeFor({ ...base, disabled: true }), false);
 });
+
+// ---- okurigana and line breaks (iPhone report, 2026-12-22) ------------------
+
+test("kana around the kanji move out of the reading, so ruby covers kanji only", async () => {
+  const text = "狙いました。お茶";
+  const { fetchImpl } = queueFetch([
+    json(
+      okBody({
+        zh: "z",
+        en: "e",
+        segments: [
+          { text: "狙いました", reading: "ねらいました" },
+          { text: "。", reading: null },
+          { text: "お茶", reading: "おちゃ" },
+        ],
+      }),
+    ),
+  ]);
+  const result = await translateText({ ...jaBase, text, fetchImpl });
+  assert.deepEqual(result.segments, [
+    { text: "狙", reading: "ねら" },
+    { text: "いました", reading: null },
+    { text: "。", reading: null },
+    { text: "お", reading: null },
+    { text: "茶", reading: "ちゃ" },
+  ]);
+});
+
+test("a reading that does not end in the same kana is left whole", async () => {
+  const text = "今日";
+  const { fetchImpl } = queueFetch([
+    json(okBody({ zh: "z", en: "e", segments: [{ text, reading: "きょう" }] })),
+  ]);
+  const result = await translateText({ ...jaBase, text, fetchImpl });
+  assert.deepEqual(result.segments, [{ text, reading: "きょう" }]);
+});
+
+test("line breaks in the Japanese text stay line breaks in the furigana card", () => {
+  const html = renderCard({
+    active: true,
+    state: {
+      status: "success",
+      text: "a",
+      translation: {
+        zh: "",
+        en: "",
+        segments: [{ text: "した\nまた", reading: null }],
+      },
+    },
+  });
+  assert.match(html, /<p lang="ja" class="[^"]*whitespace-pre-wrap/);
+});
