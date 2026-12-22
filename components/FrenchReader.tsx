@@ -131,30 +131,10 @@ export const FrenchReader = () => {
               <Settings className="size-3.5" aria-hidden="true" />
             )}
           </button>
-          <div className="flex items-center gap-2">
-            <RecentReadings
-              readings={readings}
-              storageError={storageError}
-              selectedText={text}
-              onRemove={(removedText) =>
-                saveReadings(
-                  readingsRef.current.filter(
-                    (reading) => reading.text !== removedText,
-                  ),
-                )
-              }
-              onRestore={(savedText, savedLanguage) => {
-                access.setOpen(false);
-                if (savedLanguage !== language) changeLanguage(savedLanguage);
-                setText(savedText);
-                setStatus(null);
-                setCacheStatus(null);
-              }}
-            />
-          </div>
         </nav>
-        {/* Above the editor so the open language list overlaps it. */}
-        <div className="relative z-10 mx-1.5 mt-8 mb-4 md:mx-0">
+        {/* Stacked above the editor; only the switch itself takes clicks, so
+            the Recent tab beside it stays reachable. */}
+        <div className="pointer-events-none relative z-10 mx-1.5 mt-8 mb-4 md:mx-0">
           <LanguageSwitcher value={language} onChange={changeLanguage} />
         </div>
       </header>
@@ -166,13 +146,32 @@ export const FrenchReader = () => {
             sheet can grow to end level with the speed sheet. */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch lg:gap-8">
           <div className="flex flex-col gap-3 lg:min-w-0 lg:flex-1">
-            <div className="sheet p-2.5">
+            <div className="relative sheet rounded-tr-none p-2.5">
+              <RecentReadings
+                readings={readings}
+                storageError={storageError}
+                selectedText={text}
+                onRemove={(removedText) =>
+                  saveReadings(
+                    readingsRef.current.filter(
+                      (reading) => reading.text !== removedText,
+                    ),
+                  )
+                }
+                onRestore={(savedText, savedLanguage) => {
+                  access.setOpen(false);
+                  if (savedLanguage !== language) changeLanguage(savedLanguage);
+                  setText(savedText);
+                  setStatus(null);
+                  setCacheStatus(null);
+                }}
+              />
               <textarea
                 ref={editorRef}
                 aria-label={languageCopy.textLabel}
                 lang={language}
                 id="french-text"
-                className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-2xl bg-transparent px-3 py-1.25 text-base/7 text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
+                className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-2xl bg-tray px-3 py-1.25 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
                 placeholder={samples[language].text}
                 rows={3}
                 value={text}

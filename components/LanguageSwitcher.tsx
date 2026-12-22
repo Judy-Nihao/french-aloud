@@ -37,7 +37,7 @@ export const LanguageSwitcher = ({
       <h1 className="font-heading text-2xl/7.5 font-bold tracking-tight text-strong">
         <Select.Trigger
           aria-label={`Read aloud in: ${current.name}`}
-          className="group block cursor-pointer rounded-xl text-left focus-ring"
+          className="group pointer-events-auto inline-block cursor-pointer rounded-xl text-left focus-ring"
         >
           <span className="mb-0.5 block font-sans text-sm font-medium tracking-normal text-muted">
             Read aloud in

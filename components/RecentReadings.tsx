@@ -34,16 +34,33 @@ export const RecentReadings = ({
       onOpenChange={setOpen}
       swipeDirection={desktop ? "right" : "down"}
     >
+      {/* Lime tab fixed to the editor card's top-right corner (the card squares
+          that corner). 52 px left padding leaves room for the curved edge. */}
       <Drawer.Trigger
-        className="btn-sm raised pr-2.5 text-strong hover:shadow-raised-hover"
-        aria-label={`Recent readings${readings.length ? ` (${readings.length})` : ""}`}
+        className="group absolute -top-11 -right-px inline-flex min-h-11 cursor-pointer items-center justify-center py-2 pr-5 pl-13 text-sm font-medium whitespace-nowrap text-strong focus-ring"
+        aria-label={`Recent readings (${readings.length})`}
       >
-        <History className="size-3.5" aria-hidden="true" />
-        {readings.length ? (
-          <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-lg bg-tray px-1.25 text-caption text-body tabular-nums shadow-badge">
+        <svg
+          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          viewBox="0 0 167.1 44"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 44 C38 44 26 0 52 0 H143.1 Q167.1 0 167.1 24 V44 Z"
+            className="fill-accent transition-colors duration-150 group-hover:fill-accent-active group-active:fill-accent-active motion-reduce:transition-none"
+          />
+        </svg>
+        <span className="relative inline-flex items-center gap-1.5">
+          <History className="size-4" aria-hidden="true" />
+          Recent
+          <span
+            aria-hidden="true"
+            className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-lg bg-tray px-1.25 text-caption font-control text-body tabular-nums shadow-badge"
+          >
             {readings.length}
           </span>
-        ) : null}
+        </span>
       </Drawer.Trigger>
       <Drawer.Portal>
         <Drawer.Backdrop className="reading-drawer-backdrop fixed inset-0 z-40 bg-strong/20" />
