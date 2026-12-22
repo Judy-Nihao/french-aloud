@@ -156,9 +156,41 @@ const httpFailure = (response: Response, payload: ResponsesPayload | null) => {
 const kana = /^[\u3041-\u309f\u30a0-\u30ff]$/;
 
 /**
+ * Splits a kanji word at the kana inside it: 思い出／おもいだ becomes
+ * 思(おも) + い + 出(だ). Each kana run anchors the reading; each kanji run
+ * needs at least one sound. Returns null when the reading cannot be matched,
+ * and the caller keeps the word whole.
+ */
+const splitInnerKana = (
+  text: string,
+  reading: string,
+): FuriganaSegment[] | null => {
+  const runs =
+    text.match(
+      /[\u3041-\u309f\u30a0-\u30ff]+|[^\u3041-\u309f\u30a0-\u30ff]+/g,
+    ) ?? [];
+  if (runs.length < 3) return null;
+  const isKana = (run: string) => kana.test(run[0]);
+  const escape = (run: string) => run.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(
+    `^${runs.map((run) => (isKana(run) ? escape(run) : "(.+?)")).join("")}$`,
+    "u",
+  );
+  const match = reading.match(pattern);
+  if (!match) return null;
+  let group = 1;
+  return runs.map((run) =>
+    isKana(run)
+      ? { text: run, reading: null }
+      : { text: run, reading: match[group++] },
+  );
+};
+
+/**
  * Moves kana that the text and its reading share at either end out of the
- * reading: 狙いました／ねらいました becomes 狙(ねら) + いました. Ruby then
- * covers only the kanji, which also keeps WebKit from shifting long readings.
+ * reading: 狙いました／ねらいました becomes 狙(ねら) + いました, then splits
+ * at kana inside the word (see splitInnerKana). Ruby then covers only the
+ * kanji, which also keeps WebKit from shifting long readings.
  */
 const splitOkurigana = (text: string, reading: string): FuriganaSegment[] => {
   const chars = [...text];
@@ -185,7 +217,7 @@ const splitOkurigana = (text: string, reading: string): FuriganaSegment[] => {
   };
   return [
     ...(start ? [{ text: chars.slice(0, start).join(""), reading: null }] : []),
-    core,
+    ...(splitInnerKana(core.text, core.reading) ?? [core]),
     ...(end
       ? [{ text: chars.slice(chars.length - end).join(""), reading: null }]
       : []),

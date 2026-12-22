@@ -499,6 +499,48 @@ test("kana around the kanji move out of the reading, so ruby covers kanji only",
   ]);
 });
 
+test("kana inside a word split its reading, so each kanji gets its own ruby", async () => {
+  // iPhone report (2026-12-22): おもいだ spread over 思い出す looked misplaced.
+  const text = "トナカイを思い出す。見つけ出した";
+  const { fetchImpl } = queueFetch([
+    json(
+      okBody({
+        zh: "z",
+        en: "e",
+        segments: [
+          { text: "トナカイを", reading: null },
+          { text: "思い出す", reading: "おもいだす" },
+          { text: "。", reading: null },
+          { text: "見つけ出した", reading: "みつけだした" },
+        ],
+      }),
+    ),
+  ]);
+  const result = await translateText({ ...jaBase, text, fetchImpl });
+  assert.deepEqual(result.segments, [
+    { text: "トナカイを", reading: null },
+    { text: "思", reading: "おも" },
+    { text: "い", reading: null },
+    { text: "出", reading: "だ" },
+    { text: "す", reading: null },
+    { text: "。", reading: null },
+    { text: "見", reading: "み" },
+    { text: "つけ", reading: null },
+    { text: "出", reading: "だ" },
+    { text: "した", reading: null },
+  ]);
+});
+
+test("a reading that the inner kana cannot split is left whole", async () => {
+  // 何 is read なに, so no い sits between the kanji readings to anchor on.
+  const text = "何い日";
+  const { fetchImpl } = queueFetch([
+    json(okBody({ zh: "z", en: "e", segments: [{ text, reading: "なにか" }] })),
+  ]);
+  const result = await translateText({ ...jaBase, text, fetchImpl });
+  assert.deepEqual(result.segments, [{ text, reading: "なにか" }]);
+});
+
 test("a reading that does not end in the same kana is left whole", async () => {
   const text = "今日";
   const { fetchImpl } = queueFetch([
