@@ -5,6 +5,7 @@ import {
   ACCESS_TOKEN_KEY,
   AccessRequestError,
   accessError,
+  settingsAccessError,
   testAccessToken,
 } from "@/lib/access-client";
 
@@ -79,9 +80,11 @@ export const useAccessToken = (onTokenChange: () => void) => {
         if (candidate === token) setBlocked(true);
       }
       setMessage(
-        error instanceof Error && !(error instanceof TypeError)
-          ? error.message
-          : accessError(0),
+        error instanceof AccessRequestError
+          ? settingsAccessError(error.status)
+          : error instanceof Error && !(error instanceof TypeError)
+            ? error.message
+            : accessError(0),
       );
     } finally {
       if (pending.current === controller) {

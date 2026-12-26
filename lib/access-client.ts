@@ -16,6 +16,10 @@ export const accessError = (status: number) => {
   return "Unable to connect. Check your connection and try again.";
 };
 
+/** The same failures, worded for someone already in Settings. */
+export const settingsAccessError = (status: number) =>
+  status === 401 ? "Check the token and try again." : accessError(status);
+
 /** A successful HTTP response must also contain a usable voices list. */
 export const testAccessToken = async (token: string, signal: AbortSignal) => {
   const response = await fetch("/api/voices", {
