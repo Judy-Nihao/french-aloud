@@ -17,7 +17,8 @@ type FuriganaCardProps = {
 const hint = "text-sm/5.25 text-muted";
 // 16 px at every width, the same as the Translate hint (2026-12-27: the
 // 20 px desktop size read too loud for a hint).
-// From lg, -mt-0.5 and -mb-1 bring its ink gaps to 15.5 / 24.5 px.
+// From lg, -mt-0.5 and -mb-1 tighten its line box; with the card padding it
+// sits 23.5 px under the heading and 34.5 px above the divider.
 const playHint = "text-base/relaxed text-muted lg:-mt-0.5 lg:-mb-1";
 
 const playHints: Record<TranslationLanguage, { lang: string; text: string }> = {
@@ -72,7 +73,8 @@ const FuriganaBody = (props: FuriganaCardProps) => {
     // matches the Translate card: 27 px of ink gap from heading to
     // text in both (13.5 px here without it).
     // From lg: 24 px on a 56 px line (2.3, as on phones); pt-0 and -mb-4 give
-    // measured ink gaps of 16 px under the heading and 24 px above the divider.
+    // with the card padding, ink gaps of 24 px under the heading and 33.5 px
+    // above the divider (35 px above the heading: top and bottom match).
     <p
       lang="ja"
       className="furigana-text -mb-3.5 pt-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong lg:-mb-4 lg:pt-0 lg:text-2xl/14"
@@ -98,7 +100,7 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
     <section
       aria-labelledby="furigana-heading"
       aria-busy={loading || undefined}
-      className="p-4 lg:px-8 lg:pt-7 lg:pb-6"
+      className="p-4 lg:px-8 lg:pt-7 lg:pb-8.5"
     >
       {/* From lg the heading row is 32 px tall like the Translate row beside
           its 中／EN switch, so both cards open with the same space (measured
