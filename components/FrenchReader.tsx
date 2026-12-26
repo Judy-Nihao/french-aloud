@@ -158,7 +158,8 @@ export const FrenchReader = () => {
             design) the wrapper drops its sheet and holds two: reading on the
             left with the Recent tab on its square top-right corner, voice and
             speed in a 400 px panel on the right, 32 px apart. Desktop insets
-            are 32 px at the panel edges and 24 px beside each divider. Flex
+            are 28 px left and right, 32 px at the top and bottom panel edges
+            and 24 px beside each divider. Flex
             lives on this wrapper so it never overrides the section's `hidden`.
             Dividers use the full contour (0.12 alpha, Master UI line-divider). */}
         <div className="relative sheet rounded-tr-none lg:flex lg:items-start lg:gap-8 lg:rounded-none lg:bg-none lg:shadow-none">
@@ -166,7 +167,7 @@ export const FrenchReader = () => {
             {/* From lg the two inner blocks dissolve into one grid so Play sits
                 at the end of the Paste / Copy / Clear row. A grid column list
                 (fluid text column, Play-width column) has no built-in class. */}
-            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-4 lg:px-8 lg:pt-8 lg:pb-6">
+            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-4 lg:px-7 lg:pt-8 lg:pb-6">
               <div className="p-4 lg:contents">
                 <RecentReadings
                   readings={readings}
@@ -311,11 +312,11 @@ export const FrenchReader = () => {
               onRetry={translation.retry}
               language={translationLanguage}
               onLanguageChange={setTranslationLanguage}
-              className="lg:px-8 lg:pt-6 lg:pb-10.5"
+              className="lg:px-7 lg:pt-6 lg:pb-10.5"
             />
           </div>
 
-          <div className="divide-y divide-contour border-t border-contour lg:w-100 lg:shrink-0 lg:sheet lg:border-t-0 lg:*:px-8 lg:*:py-6 lg:*:first:pt-8 lg:*:last:pt-4.5 lg:*:last:pb-8">
+          <div className="divide-y divide-contour border-t border-contour lg:w-100 lg:shrink-0 lg:sheet lg:border-t-0 lg:*:px-7 lg:*:py-6 lg:*:first:pt-8 lg:*:last:pt-4.5 lg:*:last:pb-8">
             {(["female", "male"] as const).map((gender) => (
               <VoiceCard
                 key={gender}
