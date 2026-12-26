@@ -65,3 +65,16 @@ test("Selected is written in the chosen group's colour", () => {
     /<span[^>]*class="[^"]*text-female-text[^"]*"[^>]*>Selected<\/span>/,
   );
 });
+
+// 2026-12-27: grey alone did not mark the chosen voice; its field takes the
+// group's surface colour, while an unchosen field stays grey.
+test("the chosen group's voice field takes its colour; the other stays grey", () => {
+  const field = (html) =>
+    html.match(/<button[^>]*role="combobox"[^>]*>/)?.[0] ?? "";
+  const female = field(render("female"));
+  assert.match(female, /bg-female-surface/);
+  assert.doesNotMatch(female, /bg-tray/);
+  const male = field(render("male"));
+  assert.match(male, /bg-tray/);
+  assert.doesNotMatch(male, /bg-male-surface/);
+});

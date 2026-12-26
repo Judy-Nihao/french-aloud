@@ -11,6 +11,7 @@ const groups = {
     text: "text-female-text",
     filled: "bg-female-surface shadow-female-chip",
     outlined: "inset-ring inset-ring-female-text/40",
+    field: "bg-female-surface",
   },
   male: {
     label: "Male voices",
@@ -18,6 +19,7 @@ const groups = {
     text: "text-male-text",
     filled: "bg-male-surface shadow-male-chip",
     outlined: "inset-ring inset-ring-male-text/40",
+    field: "bg-male-surface",
   },
 } as const;
 
@@ -32,7 +34,8 @@ type VoiceCardProps = {
  * One voice category: a colored chip that labels a Base UI Select. It is a
  * flat section of the reading panel. Until the group holds the voice in use
  * its chip is category text in a 1 px ring (the fill's 0.5 px hairline is too
- * faint alone); then the chip fills and "Selected" shows in the same colour.
+ * faint alone); then the chip fills, "Selected" shows in the same colour and
+ * the voice field takes the group's surface instead of grey.
  */
 export const VoiceCard = ({
   gender,
@@ -73,7 +76,9 @@ export const VoiceCard = ({
             <span className={`text-meta ${group.text}`}>Selected</span>
           ) : null}
         </div>
-        <Select.Trigger className="flex h-9.5 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-tray pr-2.5 pl-3 text-left text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none hover:bg-white hover:shadow-raised focus-visible:bg-white focus-visible:shadow-field-focus data-popup-open:bg-white data-popup-open:shadow-field-focus motion-reduce:transition-none">
+        <Select.Trigger
+          className={`flex h-9.5 w-full cursor-pointer items-center justify-between gap-2 rounded-md ${selected ? group.field : "bg-tray"} pr-2.5 pl-3 text-left text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none hover:bg-white hover:shadow-raised focus-visible:bg-white focus-visible:shadow-field-focus data-popup-open:bg-white data-popup-open:shadow-field-focus motion-reduce:transition-none`}
+        >
           <Select.Value
             placeholder={group.placeholder}
             className="min-w-0 truncate data-placeholder:text-body"
