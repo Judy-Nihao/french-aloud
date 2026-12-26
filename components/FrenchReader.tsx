@@ -164,12 +164,14 @@ export const FrenchReader = () => {
             Dividers use the full contour (0.12 alpha, Master UI line-divider). */}
         <div className="relative sheet rounded-tr-none lg:flex lg:items-start lg:gap-8 lg:rounded-none lg:bg-none lg:shadow-none">
           <div className="divide-y divide-contour lg:relative lg:min-w-0 lg:flex-1 lg:sheet lg:rounded-tr-none">
-            {/* From lg the two inner blocks dissolve into one grid so Play sits
-                at the end of the Paste / Copy / Clear row. A grid column list
-                (fluid text column, Play-width column) has no built-in class.
+            {/* From lg the two inner blocks dissolve into one grid: Play on the
+                left under the editor, Copy and Clear on the right (Paste is
+                phone-only). A grid column list (Play-width column, fluid
+                column) has no built-in class. Tab order stays editor, Copy,
+                Clear, Play, the phone order.
                 pb-7.25 (29 px) puts the divider below on the same line as the
                 right panel's divider under Male voices. */}
-            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-4 lg:px-7 lg:pt-8 lg:pb-7.25">
+            <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-4 lg:px-7 lg:pt-8 lg:pb-7.25">
               <div className="p-4 lg:contents">
                 <RecentReadings
                   readings={readings}
@@ -229,16 +231,19 @@ export const FrenchReader = () => {
                     setText(event.currentTarget.value.trim());
                   }}
                 />
-                <div className="mt-2 flex items-center justify-between gap-1 lg:mt-0 lg:justify-start">
+                <div className="mt-2 flex items-center justify-between gap-1 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:justify-end">
                   <div className="flex items-center gap-1">
-                    {/* Paste replaces the whole text and leaves the keyboard closed. */}
-                    <PasteTextButton
-                      onPaste={(pastedText) => {
-                        setText(pastedText);
-                        setStatus(null);
-                        setCacheStatus(null);
-                      }}
-                    />
+                    {/* Paste replaces the whole text and leaves the keyboard
+                        closed. Phones only: desktops paste with the keyboard. */}
+                    <span className="contents lg:hidden">
+                      <PasteTextButton
+                        onPaste={(pastedText) => {
+                          setText(pastedText);
+                          setStatus(null);
+                          setCacheStatus(null);
+                        }}
+                      />
+                    </span>
                     <CopyTextButton key={editorContentKey} text={text} />
                   </div>
                   <Button
@@ -262,7 +267,7 @@ export const FrenchReader = () => {
                   </p>
                 ) : null}
 
-                <div className="lg:col-start-2 lg:row-start-2 lg:w-44">
+                <div className="lg:col-start-1 lg:row-start-2 lg:w-44">
                   <PlayAudioButton
                     key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
                     language={language}
