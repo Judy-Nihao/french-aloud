@@ -200,7 +200,7 @@ export const FrenchReader = () => {
                   aria-label={languageCopy.textLabel}
                   lang={language}
                   id="french-text"
-                  className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-md bg-tray px-3 py-1.25 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none lg:col-span-2 lg:min-h-32 lg:px-5 lg:py-4 lg:text-lg/8"
+                  className="block field-sizing-content min-h-26 w-full resize-none overflow-y-auto rounded-md bg-tray px-3 py-2.5 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none lg:col-span-2 lg:min-h-32 lg:px-5 lg:py-4 lg:text-lg/8"
                   placeholder={languageCopy.placeholder}
                   rows={3}
                   value={text}
