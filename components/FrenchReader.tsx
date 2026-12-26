@@ -152,81 +152,86 @@ export const FrenchReader = () => {
       </header>
       <AccessSettings access={access} />
       <section id="reading-panel" aria-label="Reading" hidden={access.open}>
-        {/* Desktop: text and translation on the left, a 380 px column of voice and
-            speed on the right. Flex lives on this wrapper so it never overrides
-            the section's `hidden`. Columns stretch so, in French, the Translate
-            sheet can grow to end level with the speed sheet. */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch lg:gap-8">
-          <div className="flex flex-col gap-3 lg:min-w-0 lg:flex-1">
-            <div className="relative sheet rounded-tr-none p-2.5">
-              <RecentReadings
-                readings={readings}
-                storageError={storageError}
-                selectedText={text}
-                onRemove={(removedText) =>
-                  saveReadings(
-                    readingsRef.current.filter(
-                      (reading) => reading.text !== removedText,
-                    ),
-                  )
-                }
-                onRestore={(savedText) => {
-                  // Restoring fills the editor only; the reading language
-                  // stays the one the user chose.
-                  access.setOpen(false);
-                  setText(savedText);
-                  setStatus(null);
-                  setCacheStatus(null);
-                }}
-              />
-              <textarea
-                ref={editorRef}
-                aria-label={languageCopy.textLabel}
-                lang={language}
-                id="french-text"
-                className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-md bg-tray px-3 py-1.25 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
-                placeholder={languageCopy.placeholder}
-                rows={3}
-                value={text}
-                onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-                  setText(event.target.value);
-                  setStatus(null);
-                  setCacheStatus(null);
-                }}
-                onPaste={(event) => {
-                  // Drop whitespace around pasted text; inner blank lines stay.
-                  const pastedText = event.clipboardData.getData("text/plain");
-                  const cleanText = pastedText.trim();
-                  if (cleanText === pastedText) return;
-
-                  event.preventDefault();
-                  const editor = event.currentTarget;
-                  editor.setRangeText(
-                    cleanText,
-                    editor.selectionStart,
-                    editor.selectionEnd,
-                    "end",
-                  );
-                  setText(editor.value);
-                  setStatus(null);
-                  setCacheStatus(null);
-                }}
-                onBlur={(event) => {
-                  // Trailing spaces stay while typing and go when the editor loses focus.
-                  setText(event.currentTarget.value.trim());
-                }}
-              />
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-1">
-                {/* Paste replaces the whole text and leaves the keyboard closed. */}
-                <PasteTextButton
-                  onPaste={(pastedText) => {
-                    setText(pastedText);
+        {/* One floor panel (2026-12-27 design): every block is a flat section
+            of this one sheet, split by hairlines. From lg, voice and speed
+            take a 380 px column on the right behind a vertical hairline. The
+            Recent tab hangs off the square top-right corner. Flex lives on
+            this wrapper so it never overrides the section's `hidden`.
+            contour/55 is the Master UI line-hair alpha (0.12 × 0.55 ≈ 0.065). */}
+        <div className="relative sheet rounded-tr-none lg:flex">
+          <div className="divide-y divide-contour/55 lg:min-w-0 lg:flex-1">
+            <div>
+              <div className="p-4">
+                <RecentReadings
+                  readings={readings}
+                  storageError={storageError}
+                  selectedText={text}
+                  onRemove={(removedText) =>
+                    saveReadings(
+                      readingsRef.current.filter(
+                        (reading) => reading.text !== removedText,
+                      ),
+                    )
+                  }
+                  onRestore={(savedText) => {
+                    // Restoring fills the editor only; the reading language
+                    // stays the one the user chose.
+                    access.setOpen(false);
+                    setText(savedText);
                     setStatus(null);
                     setCacheStatus(null);
                   }}
                 />
-                <div className="ml-auto flex items-center gap-1">
-                  <CopyTextButton key={editorContentKey} text={text} />
+                <textarea
+                  ref={editorRef}
+                  aria-label={languageCopy.textLabel}
+                  lang={language}
+                  id="french-text"
+                  className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-md bg-tray px-3 py-1.25 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
+                  placeholder={languageCopy.placeholder}
+                  rows={3}
+                  value={text}
+                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
+                    setText(event.target.value);
+                    setStatus(null);
+                    setCacheStatus(null);
+                  }}
+                  onPaste={(event) => {
+                    // Drop whitespace around pasted text; inner blank lines stay.
+                    const pastedText =
+                      event.clipboardData.getData("text/plain");
+                    const cleanText = pastedText.trim();
+                    if (cleanText === pastedText) return;
+
+                    event.preventDefault();
+                    const editor = event.currentTarget;
+                    editor.setRangeText(
+                      cleanText,
+                      editor.selectionStart,
+                      editor.selectionEnd,
+                      "end",
+                    );
+                    setText(editor.value);
+                    setStatus(null);
+                    setCacheStatus(null);
+                  }}
+                  onBlur={(event) => {
+                    // Trailing spaces stay while typing and go when the editor loses focus.
+                    setText(event.currentTarget.value.trim());
+                  }}
+                />
+                <div className="mt-2 flex items-center justify-between gap-1">
+                  <div className="flex items-center gap-1">
+                    {/* Paste replaces the whole text and leaves the keyboard closed. */}
+                    <PasteTextButton
+                      onPaste={(pastedText) => {
+                        setText(pastedText);
+                        setStatus(null);
+                        setCacheStatus(null);
+                      }}
+                    />
+                    <CopyTextButton key={editorContentKey} text={text} />
+                  </div>
                   <Button
                     disabled={!text}
                     onClick={() => {
@@ -241,44 +246,48 @@ export const FrenchReader = () => {
                   </Button>
                 </div>
               </div>
-            </div>
-            {access.loaded && !access.allowed ? (
-              <p className="px-1.5 text-meta text-muted">
-                Add an access token in Settings to read aloud and translate.
-              </p>
-            ) : null}
+              <div className="px-4 pb-4">
+                {access.loaded && !access.allowed ? (
+                  <p className="mb-2 text-meta text-muted">
+                    Add an access token in Settings to read aloud and translate.
+                  </p>
+                ) : null}
 
-            <PlayAudioButton
-              key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
-              language={language}
-              accessToken={access.token}
-              disabled={!access.allowed}
-              onAccessError={access.onAccessError}
-              text={text}
-              voiceId={selectedVoice?.id ?? null}
-              voiceName={selectedVoice?.name ?? null}
-              speed={speed}
-              onStatusChange={(state, message) => {
-                setStatus(message ? { state, message } : null);
-              }}
-              onCacheStatusChange={setCacheStatus}
-              onListen={(listenedText) =>
-                setListened((current) => {
-                  const key = listenedKey(listenedText, language);
-                  return current.has(key) ? current : new Set(current).add(key);
-                })
-              }
-              onPlaybackStart={(playedText) =>
-                saveReadings(
-                  addReading(
-                    readingsRef.current,
-                    playedText,
-                    Date.now(),
-                    language,
-                  ),
-                )
-              }
-            />
+                <PlayAudioButton
+                  key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
+                  language={language}
+                  accessToken={access.token}
+                  disabled={!access.allowed}
+                  onAccessError={access.onAccessError}
+                  text={text}
+                  voiceId={selectedVoice?.id ?? null}
+                  voiceName={selectedVoice?.name ?? null}
+                  speed={speed}
+                  onStatusChange={(state, message) => {
+                    setStatus(message ? { state, message } : null);
+                  }}
+                  onCacheStatusChange={setCacheStatus}
+                  onListen={(listenedText) =>
+                    setListened((current) => {
+                      const key = listenedKey(listenedText, language);
+                      return current.has(key)
+                        ? current
+                        : new Set(current).add(key);
+                    })
+                  }
+                  onPlaybackStart={(playedText) =>
+                    saveReadings(
+                      addReading(
+                        readingsRef.current,
+                        playedText,
+                        Date.now(),
+                        language,
+                      ),
+                    )
+                  }
+                />
+              </div>
+            </div>
 
             {language === "ja" ? (
               <FuriganaCard
@@ -289,7 +298,6 @@ export const FrenchReader = () => {
             ) : null}
 
             <TranslationPreview
-              className={language === "fr" ? "lg:flex-1" : ""}
               active={translation.active}
               state={translation.state}
               onRetry={translation.retry}
@@ -298,21 +306,19 @@ export const FrenchReader = () => {
             />
           </div>
 
-          <div className="flex flex-col gap-3 lg:w-95 lg:shrink-0">
-            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1">
-              {(["female", "male"] as const).map((gender) => (
-                <VoiceCard
-                  key={gender}
-                  gender={gender}
-                  selectedVoiceId={selectedVoiceId}
-                  onSelect={(voiceId) => {
-                    setSelectedVoiceId(voiceId);
-                    setStatus(null);
-                    setCacheStatus(null);
-                  }}
-                />
-              ))}
-            </div>
+          <div className="divide-y divide-contour/55 border-t border-contour/55 lg:w-95 lg:shrink-0 lg:border-t-0 lg:border-l">
+            {(["female", "male"] as const).map((gender) => (
+              <VoiceCard
+                key={gender}
+                gender={gender}
+                selectedVoiceId={selectedVoiceId}
+                onSelect={(voiceId) => {
+                  setSelectedVoiceId(voiceId);
+                  setStatus(null);
+                  setCacheStatus(null);
+                }}
+              />
+            ))}
 
             <SpeechSpeedControl value={speed} onChange={setSpeed} />
           </div>

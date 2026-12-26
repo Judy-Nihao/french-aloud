@@ -9,13 +9,11 @@ const groups = {
     label: "Female voices",
     placeholder: "Choose a female voice",
     chip: "bg-female-surface text-female-text shadow-female-chip",
-    outline: "outline-female-line",
   },
   male: {
     label: "Male voices",
     placeholder: "Choose a male voice",
     chip: "bg-male-surface text-male-text shadow-male-chip",
-    outline: "outline-male-line",
   },
 } as const;
 
@@ -27,9 +25,9 @@ type VoiceCardProps = {
 };
 
 /**
- * One voice category: a colored chip that labels a Base UI Select. The card
- * holding the voice in use gets a 1 px outline in its category color and a
- * "Selected" note.
+ * One voice category: a colored chip that labels a Base UI Select. It is a
+ * flat section of the reading panel; the group holding the voice in use says
+ * "Selected".
  */
 export const VoiceCard = ({
   gender,
@@ -51,7 +49,7 @@ export const VoiceCard = ({
     <section
       aria-label={group.label}
       aria-current={selected || undefined}
-      className={`sheet p-2.5 ${selected ? `outline-1 -outline-offset-1 ${group.outline}` : ""}`}
+      className="p-4"
     >
       <Select.Root
         items={items}

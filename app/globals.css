@@ -55,14 +55,12 @@
   --color-accent: #c6f24a;
   --color-accent-active: #b5e336;
   --color-on-accent: #1c1c1c;
-  /* Female voices: orange chip and selected outline. */
+  /* Female voices: orange chip. */
   --color-female-surface: oklch(0.962 0.0174 36.7);
   --color-female-text: oklch(0.47 0.15 36.7);
-  --color-female-line: oklch(0.55 0.1781 36.7 / 0.3);
-  /* Male voices: indigo chip and selected outline. */
+  /* Male voices: indigo chip. */
   --color-male-surface: #e0e5fe;
   --color-male-text: oklch(0.42 0.14 273);
-  --color-male-line: oklch(0.6 0.12 273 / 0.3);
   --shadow-raised:
     inset 0 1px 0 oklch(1 0 0 / 0.95), 0 0 0 0.5px oklch(0.22 0.002 265 / 0.14),
     0 1px 2px oklch(0.18 0 0 / 0.05);

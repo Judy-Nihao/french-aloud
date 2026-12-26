@@ -88,7 +88,7 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
     <section
       aria-labelledby="furigana-heading"
       aria-busy={loading || undefined}
-      className="sheet p-4.5"
+      className="p-4"
     >
       <div className="flex items-center gap-2">
         <h2
