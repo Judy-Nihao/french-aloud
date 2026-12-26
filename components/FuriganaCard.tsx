@@ -15,8 +15,10 @@ type FuriganaCardProps = {
 };
 
 const hint = "text-sm/5.25 text-muted";
-// Same size as the translation text it stands in for.
-const playHint = "text-base/relaxed text-muted lg:text-xl/8.5";
+// 16 px at every width, the same as the Translate hint (2026-12-27: the
+// 20 px desktop size read too loud for a hint).
+// From lg, -mt-0.5 and -mb-1 bring its ink gaps to 15.5 / 24.5 px.
+const playHint = "text-base/relaxed text-muted lg:-mt-0.5 lg:-mb-1";
 
 const playHints: Record<TranslationLanguage, { lang: string; text: string }> = {
   zh: { lang: "zh-Hant-TW", text: "按下 Play 顯示假名讀音。" },
@@ -69,19 +71,17 @@ const FuriganaBody = (props: FuriganaCardProps) => {
     // pt-3.5 (padding: a margin would collapse into the wrapper's mt-3)
     // matches the Translate card: 27 px of ink gap from heading to
     // text in both (13.5 px here without it).
-    // From lg: 30 px on a 64 px line; pt-0.5 and -mb-4 give measured ink gaps
-    // of 16 px under the heading and 24 px above the divider.
+    // From lg: 24 px on a 56 px line (2.3, as on phones); pt-0 and -mb-4 give
+    // measured ink gaps of 16 px under the heading and 24 px above the divider.
     <p
       lang="ja"
-      className="furigana-text -mb-3.5 pt-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong lg:-mb-4 lg:pt-0.5 lg:text-3xl/16"
+      className="furigana-text -mb-3.5 pt-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong lg:-mb-4 lg:pt-0 lg:text-2xl/14"
     >
       {state.translation.segments?.map((segment, index) =>
         segment.reading ? (
           <ruby key={index}>
             {segment.text}
-            <rt className="pb-0.5 text-xs/3.5 lg:text-sm/4.5">
-              {segment.reading}
-            </rt>
+            <rt className="pb-0.5 text-xs/3.5">{segment.reading}</rt>
           </ruby>
         ) : (
           <Fragment key={index}>{segment.text}</Fragment>

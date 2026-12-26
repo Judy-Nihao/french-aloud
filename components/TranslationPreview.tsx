@@ -76,7 +76,7 @@ export const TranslationPlaceholder = ({
 }) => {
   const { lang, text } = placeholders[language];
   return (
-    <p lang={lang} className="text-base/relaxed text-muted lg:text-xl/8.5">
+    <p lang={lang} className="text-base/relaxed text-muted">
       {text}
     </p>
   );
