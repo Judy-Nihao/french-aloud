@@ -56,7 +56,7 @@ export const SpeechSpeedControl = ({
         </output>
       </div>
 
-      <div className="relative mt-4.25 h-4.5">
+      <div className="relative mt-4.25 h-4.5 lg:mt-3">
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-tray shadow-pressed"

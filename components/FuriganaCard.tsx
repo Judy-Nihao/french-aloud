@@ -16,7 +16,7 @@ type FuriganaCardProps = {
 
 const hint = "text-sm/5.25 text-muted";
 // Same size as the translation text it stands in for.
-const playHint = "text-base/relaxed text-muted";
+const playHint = "text-base/relaxed text-muted lg:text-xl/8.5";
 
 const playHints: Record<TranslationLanguage, { lang: string; text: string }> = {
   zh: { lang: "zh-Hant-TW", text: "按下 Play 顯示假名讀音。" },
@@ -69,15 +69,19 @@ const FuriganaBody = (props: FuriganaCardProps) => {
     // pt-3.5 (padding: a margin would collapse into the wrapper's mt-3)
     // matches the Translate card: 27 px of ink gap from heading to
     // text in both (13.5 px here without it).
+    // From lg: 30 px on a 64 px line; pt-0.5 and -mb-4 give measured ink gaps
+    // of 16 px under the heading and 24 px above the divider.
     <p
       lang="ja"
-      className="furigana-text -mb-3.5 pt-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
+      className="furigana-text -mb-3.5 pt-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong lg:-mb-4 lg:pt-0.5 lg:text-3xl/16"
     >
       {state.translation.segments?.map((segment, index) =>
         segment.reading ? (
           <ruby key={index}>
             {segment.text}
-            <rt className="pb-0.5 text-xs/3.5">{segment.reading}</rt>
+            <rt className="pb-0.5 text-xs/3.5 lg:text-sm/4.5">
+              {segment.reading}
+            </rt>
           </ruby>
         ) : (
           <Fragment key={index}>{segment.text}</Fragment>
@@ -94,7 +98,7 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
     <section
       aria-labelledby="furigana-heading"
       aria-busy={loading || undefined}
-      className="p-4"
+      className="p-4 lg:px-8 lg:py-6"
     >
       <div className="flex items-center gap-2">
         <h2

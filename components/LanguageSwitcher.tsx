@@ -34,7 +34,7 @@ export const LanguageSwitcher = ({
         if (next === "fr" || next === "ja") onChange(next);
       }}
     >
-      <h1 className="font-heading text-2xl/7.5 font-bold tracking-tight text-strong">
+      <h1 className="font-heading text-2xl/7.5 font-bold tracking-tight text-strong lg:text-3xl/9.5">
         <Select.Trigger
           aria-label={`Read aloud in: ${current.name}`}
           className="group pointer-events-auto inline-block cursor-pointer rounded-xl text-left focus-ring"

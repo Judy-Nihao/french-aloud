@@ -53,7 +53,7 @@ export const TranslationResult = ({
   return (
     <p
       lang={language === "zh" ? "zh-Hant-TW" : "en"}
-      className="text-base/relaxed wrap-break-word text-strong"
+      className="text-base/relaxed wrap-break-word text-strong lg:max-w-prose lg:text-xl/8.5"
       // 16 px at 1.6 (25.6 px); relaxed (1.625) is the nearest built-in.
     >
       {state.translation[language]}
@@ -76,7 +76,7 @@ export const TranslationPlaceholder = ({
 }) => {
   const { lang, text } = placeholders[language];
   return (
-    <p lang={lang} className="text-base/relaxed text-muted">
+    <p lang={lang} className="text-base/relaxed text-muted lg:text-xl/8.5">
       {text}
     </p>
   );
@@ -135,7 +135,7 @@ export const TranslationPreview = ({
           onChange={onLanguageChange}
         />
       </div>
-      <div className="mt-3" aria-live="polite">
+      <div className="mt-3 lg:mt-2.5" aria-live="polite">
         {active ? (
           <TranslationResult
             state={state}

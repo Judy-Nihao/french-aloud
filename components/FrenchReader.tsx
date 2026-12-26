@@ -122,7 +122,7 @@ export const FrenchReader = () => {
       <header>
         <nav
           aria-label="App"
-          className="flex h-9.5 items-center justify-between gap-3 px-1.5 md:px-0"
+          className="flex h-9.5 items-center justify-between gap-3 px-1.5 md:px-0 lg:justify-end"
         >
           <button
             type="button"
@@ -145,24 +145,29 @@ export const FrenchReader = () => {
           </button>
         </nav>
         {/* Stacked above the editor; only the switch itself takes clicks, so
-            the Recent tab beside it stays reachable. */}
-        <div className="pointer-events-none relative z-10 mx-1.5 mt-4 mb-2 md:mx-0">
+            the Recent tab beside it stays reachable. lg:mb-1 keeps the larger
+            desktop title centred on the Recent tab (1 px apart, as on phones). */}
+        <div className="pointer-events-none relative z-10 mx-1.5 mt-4 mb-2 md:mx-0 lg:mb-1">
           <LanguageSwitcher value={language} onChange={changeLanguage} />
         </div>
       </header>
       <AccessSettings access={access} />
       <section id="reading-panel" aria-label="Reading" hidden={access.open}>
-        {/* One floor panel (2026-12-27 design): every block is a flat section
-            of this one sheet, split by hairlines. From lg, voice and speed
-            take a 380 px column on the right behind a vertical hairline. The
-            Recent tab hangs off the square top-right corner. Flex lives on
-            this wrapper so it never overrides the section's `hidden`.
-            Dividers use the full contour (0.12 alpha, Master UI line-divider):
-            the 0.065 hairline was too faint to read. */}
-        <div className="relative sheet rounded-tr-none lg:flex">
-          <div className="divide-y divide-contour lg:min-w-0 lg:flex-1">
-            <div>
-              <div className="p-4">
+        {/* Phones: one floor panel; every block is a flat section of this one
+            sheet, split by dividers, 16 px insets. From lg (2026-12-27 desktop
+            design) the wrapper drops its sheet and holds two: reading on the
+            left with the Recent tab on its square top-right corner, voice and
+            speed in a 400 px panel on the right, 32 px apart. Desktop insets
+            are 32 px at the panel edges and 24 px beside each divider. Flex
+            lives on this wrapper so it never overrides the section's `hidden`.
+            Dividers use the full contour (0.12 alpha, Master UI line-divider). */}
+        <div className="relative sheet rounded-tr-none lg:flex lg:items-start lg:gap-8 lg:rounded-none lg:bg-none lg:shadow-none">
+          <div className="divide-y divide-contour lg:relative lg:min-w-0 lg:flex-1 lg:sheet lg:rounded-tr-none">
+            {/* From lg the two inner blocks dissolve into one grid so Play sits
+                at the end of the Paste / Copy / Clear row. A grid column list
+                (fluid text column, Play-width column) has no built-in class. */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-4 lg:px-8 lg:pt-8 lg:pb-6">
+              <div className="p-4 lg:contents">
                 <RecentReadings
                   readings={readings}
                   storageError={storageError}
@@ -188,7 +193,7 @@ export const FrenchReader = () => {
                   aria-label={languageCopy.textLabel}
                   lang={language}
                   id="french-text"
-                  className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-md bg-tray px-3 py-1.25 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none"
+                  className="block field-sizing-content min-h-23.5 w-full resize-none overflow-y-auto rounded-md bg-tray px-3 py-1.25 text-base/7 font-normal text-strong transition-[background-color,box-shadow] duration-150 outline-none placeholder:text-muted focus:bg-white focus:shadow-field-focus motion-reduce:transition-none lg:col-span-2 lg:min-h-32 lg:px-5 lg:py-4 lg:text-lg/8"
                   placeholder={languageCopy.placeholder}
                   rows={3}
                   value={text}
@@ -221,7 +226,7 @@ export const FrenchReader = () => {
                     setText(event.currentTarget.value.trim());
                   }}
                 />
-                <div className="mt-2 flex items-center justify-between gap-1">
+                <div className="mt-2 flex items-center justify-between gap-1 lg:mt-0 lg:justify-start">
                   <div className="flex items-center gap-1">
                     {/* Paste replaces the whole text and leaves the keyboard closed. */}
                     <PasteTextButton
@@ -247,46 +252,48 @@ export const FrenchReader = () => {
                   </Button>
                 </div>
               </div>
-              <div className="px-4 pb-4">
+              <div className="px-4 pb-4 lg:contents">
                 {access.loaded && !access.allowed ? (
-                  <p className="mb-2 text-meta text-muted">
+                  <p className="mb-2 text-meta text-muted lg:col-span-2 lg:mb-0">
                     Add an access token in Settings to read aloud and translate.
                   </p>
                 ) : null}
 
-                <PlayAudioButton
-                  key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
-                  language={language}
-                  accessToken={access.token}
-                  disabled={!access.allowed}
-                  onAccessError={access.onAccessError}
-                  text={text}
-                  voiceId={selectedVoice?.id ?? null}
-                  voiceName={selectedVoice?.name ?? null}
-                  speed={speed}
-                  onStatusChange={(state, message) => {
-                    setStatus(message ? { state, message } : null);
-                  }}
-                  onCacheStatusChange={setCacheStatus}
-                  onListen={(listenedText) =>
-                    setListened((current) => {
-                      const key = listenedKey(listenedText, language);
-                      return current.has(key)
-                        ? current
-                        : new Set(current).add(key);
-                    })
-                  }
-                  onPlaybackStart={(playedText) =>
-                    saveReadings(
-                      addReading(
-                        readingsRef.current,
-                        playedText,
-                        Date.now(),
-                        language,
-                      ),
-                    )
-                  }
-                />
+                <div className="lg:col-start-2 lg:row-start-2 lg:w-44">
+                  <PlayAudioButton
+                    key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
+                    language={language}
+                    accessToken={access.token}
+                    disabled={!access.allowed}
+                    onAccessError={access.onAccessError}
+                    text={text}
+                    voiceId={selectedVoice?.id ?? null}
+                    voiceName={selectedVoice?.name ?? null}
+                    speed={speed}
+                    onStatusChange={(state, message) => {
+                      setStatus(message ? { state, message } : null);
+                    }}
+                    onCacheStatusChange={setCacheStatus}
+                    onListen={(listenedText) =>
+                      setListened((current) => {
+                        const key = listenedKey(listenedText, language);
+                        return current.has(key)
+                          ? current
+                          : new Set(current).add(key);
+                      })
+                    }
+                    onPlaybackStart={(playedText) =>
+                      saveReadings(
+                        addReading(
+                          readingsRef.current,
+                          playedText,
+                          Date.now(),
+                          language,
+                        ),
+                      )
+                    }
+                  />
+                </div>
               </div>
             </div>
 
@@ -304,10 +311,11 @@ export const FrenchReader = () => {
               onRetry={translation.retry}
               language={translationLanguage}
               onLanguageChange={setTranslationLanguage}
+              className="lg:px-8 lg:pt-6 lg:pb-10.5"
             />
           </div>
 
-          <div className="divide-y divide-contour border-t border-contour lg:w-95 lg:shrink-0 lg:border-t-0 lg:border-l">
+          <div className="divide-y divide-contour border-t border-contour lg:w-100 lg:shrink-0 lg:sheet lg:border-t-0 lg:*:px-8 lg:*:py-6 lg:*:first:pt-8 lg:*:last:pt-4.5 lg:*:last:pb-8">
             {(["female", "male"] as const).map((gender) => (
               <VoiceCard
                 key={gender}
