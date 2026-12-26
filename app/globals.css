@@ -153,18 +153,6 @@ body {
   @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
 }
 
-/* Lime marker under the language name: covers 64% to 92% of the line box.
-   A two-stop band gradient has no Tailwind utility. */
-@utility highlight {
-  padding-inline: 2px;
-  background: linear-gradient(
-    transparent 64%,
-    var(--color-accent) 64%,
-    var(--color-accent) 92%,
-    transparent 92%
-  );
-}
-
 /* Small button: Copy, Clear, Recent readings and the Settings square. */
 @utility btn-sm {
   @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-control whitespace-nowrap focus-ring transition-[color,background-color,box-shadow,translate] duration-150 disabled:cursor-not-allowed disabled:text-disabled motion-reduce:transition-none;

@@ -43,9 +43,7 @@ export const LanguageSwitcher = ({
             Read aloud in
           </span>
           <span className="flex items-center gap-1.5">
-            <span lang={value} className="highlight">
-              {current.name}
-            </span>
+            <span lang={value}>{current.name}</span>
             <span aria-hidden="true" className="font-emoji text-[0.8em]/none">
               {current.flag}
             </span>

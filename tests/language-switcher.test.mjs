@@ -24,11 +24,9 @@ test("the title is one button naming the reading language", () => {
     assert.match(html, new RegExp(`aria-label="Read aloud in: ${name}"`));
     assert.match(html, /aria-haspopup="listbox"/);
     assert.match(html, />Read aloud in</);
-    // The marker sits on the name only, not on the flag or chevron.
-    assert.match(
-      html,
-      new RegExp(`<span lang="${value}" class="highlight">${name}</span>`),
-    );
+    // The name has no lime marker under it (removed 2026-12-27).
+    assert.match(html, new RegExp(`<span lang="${value}">${name}</span>`));
+    assert.doesNotMatch(html, /class="highlight"/);
     assert.match(html, new RegExp(`aria-hidden="true"[^>]*>${flag}</span>`));
     assert.doesNotMatch(html, /Aloud<|undefined|\[object/);
   }
