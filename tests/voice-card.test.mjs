@@ -54,5 +54,14 @@ test("only the chosen group's chip is filled; the other keeps text and outline",
   assert.match(male, />Male voices</);
   assert.doesNotMatch(male, /bg-male-surface/);
   assert.match(male, /text-male-text/);
-  assert.match(male, /shadow-male-chip/);
+  // Without a fill the 0.5 px chip hairline vanished (2026-12-27), so the
+  // unfilled chip gets a 1 px ring in its category colour.
+  assert.match(male, /inset-ring-male-text\/40/);
+});
+
+test("Selected is written in the chosen group's colour", () => {
+  assert.match(
+    render("female"),
+    /<span[^>]*class="[^"]*text-female-text[^"]*"[^>]*>Selected<\/span>/,
+  );
 });

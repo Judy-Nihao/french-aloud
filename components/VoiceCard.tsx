@@ -8,14 +8,16 @@ const groups = {
   female: {
     label: "Female voices",
     placeholder: "Choose a female voice",
-    chip: "text-female-text shadow-female-chip",
-    fill: "bg-female-surface",
+    text: "text-female-text",
+    filled: "bg-female-surface shadow-female-chip",
+    outlined: "inset-ring inset-ring-female-text/40",
   },
   male: {
     label: "Male voices",
     placeholder: "Choose a male voice",
-    chip: "text-male-text shadow-male-chip",
-    fill: "bg-male-surface",
+    text: "text-male-text",
+    filled: "bg-male-surface shadow-male-chip",
+    outlined: "inset-ring inset-ring-male-text/40",
   },
 } as const;
 
@@ -28,8 +30,9 @@ type VoiceCardProps = {
 
 /**
  * One voice category: a colored chip that labels a Base UI Select. It is a
- * flat section of the reading panel. The chip is text and outline only until
- * the group holds the voice in use; then it fills, and the group says "Selected".
+ * flat section of the reading panel. Until the group holds the voice in use
+ * its chip is category text in a 1 px ring (the fill's 0.5 px hairline is too
+ * faint alone); then the chip fills and "Selected" shows in the same colour.
  */
 export const VoiceCard = ({
   gender,
@@ -62,12 +65,12 @@ export const VoiceCard = ({
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <Select.Label
-            className={`inline-flex h-6.5 items-center rounded-md px-2.25 text-xs font-control ${group.chip} ${selected ? group.fill : ""}`}
+            className={`inline-flex h-6.5 items-center rounded-md px-2.25 text-xs font-control ${group.text} ${selected ? group.filled : group.outlined}`}
           >
             {group.label}
           </Select.Label>
           {selected ? (
-            <span className="text-meta text-strong">Selected</span>
+            <span className={`text-meta ${group.text}`}>Selected</span>
           ) : null}
         </div>
         <Select.Trigger className="flex h-9.5 w-full cursor-pointer items-center justify-between gap-2 rounded-md bg-tray pr-2.5 pl-3 text-left text-sm text-strong transition-[background-color,box-shadow] duration-150 outline-none hover:bg-white hover:shadow-raised focus-visible:bg-white focus-visible:shadow-field-focus data-popup-open:bg-white data-popup-open:shadow-field-focus motion-reduce:transition-none">
