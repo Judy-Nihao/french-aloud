@@ -40,7 +40,9 @@ export const SpeechSpeedControl = ({
   onChange,
 }: SpeechSpeedControlProps) => {
   return (
-    <div className="px-3.5 py-5">
+    // The last block sits on the panel edge and its small grey scale reads
+    // lighter than the label above, so it gets more room below (28 px).
+    <div className="px-3.5 pt-5 pb-7">
       <div className="flex items-baseline justify-between gap-4">
         <label
           className="text-sm font-medium text-strong"
