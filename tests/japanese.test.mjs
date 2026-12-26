@@ -348,7 +348,7 @@ test("the furigana card shows a hint, a skeleton or a short failure note", () =>
     active: true,
     state: { status: "loading", text: sentence },
   });
-  assert.match(loading, /class="skeleton /);
+  assert.equal((loading.match(/class="skeleton /g) ?? []).length, 1);
   assert.match(loading, /aria-busy="true"/);
   assert.match(loading, /role="status" aria-label="Loading furigana"/);
   assert.match(loading, /sr-only">Loading furigana…/);

@@ -1,12 +1,10 @@
 /**
- * Two Master UI skeleton bars, 100% and about 62% wide (60% is the nearest
- * built-in). 11 px bars 16 px apart with 5 px above and below fill the same
- * 48 px the design gives two loading lines.
+ * One full-width Master UI skeleton bar. A 12 px bar with 7 px above and
+ * below fills 26 px, the height of one 16/26 line of translation or hint.
  */
 export const SkeletonLines = () => (
-  <div aria-hidden="true" className="flex flex-col gap-4 py-1.25">
-    <div className="skeleton h-2.75 w-full rounded-sm" />
-    <div className="skeleton h-2.75 w-3/5 rounded-sm" />
+  <div aria-hidden="true" className="py-1.75">
+    <div className="skeleton h-3 w-full rounded-sm" />
   </div>
 );
 

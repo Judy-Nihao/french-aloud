@@ -238,10 +238,6 @@ body {
   animation: skeleton-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-.skeleton + .skeleton {
-  animation-delay: 90ms;
-}
-
 /* 14 px ring spinner: a conic fade masked to a 1.5 px ring. */
 @keyframes spinner-turn {
   to {

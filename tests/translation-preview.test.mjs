@@ -28,15 +28,11 @@ test("loading shows a skeleton, with Translating… only for screen readers", ()
     /<div[^>]*aria-hidden="true"[^>]*>(.*?)<\/div><\/div>/s,
   );
   assert.ok(skeleton, "expected an aria-hidden skeleton");
-  assert.ok(
-    (skeleton[1].match(/<div/g) ?? []).length >= 2,
-    "two placeholder lines",
-  );
   // The words exist once, and only in screen-reader-only text.
   assert.equal((html.match(/Translating…/g) ?? []).length, 1);
   assert.match(html, /<span class="sr-only">Translating…<\/span>/);
-  // Master UI sweep bars; globals.css stops the sweep under reduced motion.
-  assert.equal((skeleton[0].match(/class="skeleton /g) ?? []).length, 2);
+  // One Master UI sweep bar; globals.css stops the sweep under reduced motion.
+  assert.equal((skeleton[0].match(/class="skeleton /g) ?? []).length, 1);
   assert.doesNotMatch(html, /Try again|role="alert"/);
 });
 

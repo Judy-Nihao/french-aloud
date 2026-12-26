@@ -58,7 +58,8 @@ const FuriganaBody = (props: FuriganaCardProps) => {
   }
   if (isLoading(props) || state.status !== "success")
     return (
-      <div>
+      // Same desktop trim as the hint, so the card keeps its height.
+      <div className="lg:-mt-0.5 lg:-mb-1">
         <span className="sr-only">Loading furigana…</span>
         <SkeletonLines />
       </div>
