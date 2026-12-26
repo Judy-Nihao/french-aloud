@@ -57,7 +57,7 @@ export const VoiceCard = ({
     <section
       aria-label={group.label}
       aria-current={selected || undefined}
-      className="px-3.5 py-5"
+      className="px-3.5 pt-6.5 pb-6"
     >
       <Select.Root
         items={items}
