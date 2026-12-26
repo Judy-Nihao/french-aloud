@@ -63,12 +63,15 @@ export const PlayAudioButton = ({
   const playing = state === "playing";
   const label = listenLabel(state);
   return (
+    // pl-4.5 / pr-5.5 nudge the content 2 px left: the speaker icon is heavy on
+    // the left and light on the right, so geometric centring read as right of
+    // centre. Measured ink: 43 px left, 46 px right.
     <button
       type="button"
       aria-busy={busy || undefined}
       aria-pressed={playing || undefined}
       aria-label={label.ariaLabel}
-      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-end bg-linear-to-b from-primary to-primary-end px-5 text-title font-control text-on-primary shadow-primary focus-ring transition-[color,background-color,box-shadow,translate] duration-150 enabled:hover:bg-accent enabled:hover:bg-none enabled:hover:text-on-accent enabled:hover:shadow-accent enabled:active:translate-y-px enabled:active:bg-accent-active enabled:active:bg-none disabled:cursor-not-allowed disabled:bg-tray disabled:bg-none disabled:text-disabled disabled:shadow-none aria-busy:bg-accent aria-busy:bg-none aria-busy:text-on-accent aria-busy:shadow-accent motion-reduce:transition-none motion-reduce:enabled:active:translate-y-0"
+      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-end bg-linear-to-b from-primary to-primary-end pr-5.5 pl-4.5 text-title font-control text-on-primary shadow-primary focus-ring transition-[color,background-color,box-shadow,translate] duration-150 enabled:hover:bg-accent enabled:hover:bg-none enabled:hover:text-on-accent enabled:hover:shadow-accent enabled:active:translate-y-px enabled:active:bg-accent-active enabled:active:bg-none disabled:cursor-not-allowed disabled:bg-tray disabled:bg-none disabled:text-disabled disabled:shadow-none aria-busy:bg-accent aria-busy:bg-none aria-busy:text-on-accent aria-busy:shadow-accent motion-reduce:transition-none motion-reduce:enabled:active:translate-y-0"
       onClick={handleClick}
       disabled={listenDisabled({ text, blocked: disabled, busy })}
     >
