@@ -51,10 +51,10 @@
   --color-accent: #c6f24a;
   --color-accent-active: #b5e336;
   --color-on-accent: #1c1c1c;
-  /* Female voices: pink, turned toward blue (hue 350) so it never reads as
-     the error red (hue 25). */
-  --color-female-surface: oklch(0.962 0.0174 350);
-  --color-female-text: oklch(0.47 0.15 350);
+  /* Female voices: a light, warm sakura pink (hue 355), 30° clear of the error
+     red (hue 25); text stays above 4.5:1 on white and on its surface. */
+  --color-female-surface: oklch(0.955 0.03 355);
+  --color-female-text: oklch(0.55 0.15 355);
   /* Male voices: indigo chip. */
   --color-male-surface: #e0e5fe;
   --color-male-text: oklch(0.42 0.14 273);
@@ -91,7 +91,7 @@
   /* Lime Play edge. */
   --shadow-accent: inset 0 0 0 1px oklch(0.8 0.17 125 / 0.5);
   /* Voice category chips: 0.5 px inner hairline in the category color. */
-  --shadow-female-chip: inset 0 0 0 0.5px oklch(0.55 0.1781 350 / 0.3);
+  --shadow-female-chip: inset 0 0 0 0.5px oklch(0.7 0.12 355 / 0.5);
   --shadow-male-chip: inset 0 0 0 0.5px oklch(0.6 0.12 273 / 0.3);
   /* Count badge hairline. */
   --shadow-badge: inset 0 0 0 0.5px oklch(0.22 0.002 265 / 0.12);
