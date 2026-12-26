@@ -157,9 +157,10 @@ export const FrenchReader = () => {
             take a 380 px column on the right behind a vertical hairline. The
             Recent tab hangs off the square top-right corner. Flex lives on
             this wrapper so it never overrides the section's `hidden`.
-            contour/55 is the Master UI line-hair alpha (0.12 × 0.55 ≈ 0.065). */}
+            Dividers use the full contour (0.12 alpha, Master UI line-divider):
+            the 0.065 hairline was too faint to read. */}
         <div className="relative sheet rounded-tr-none lg:flex">
-          <div className="divide-y divide-contour/55 lg:min-w-0 lg:flex-1">
+          <div className="divide-y divide-contour lg:min-w-0 lg:flex-1">
             <div>
               <div className="p-4">
                 <RecentReadings
@@ -306,7 +307,7 @@ export const FrenchReader = () => {
             />
           </div>
 
-          <div className="divide-y divide-contour/55 border-t border-contour/55 lg:w-95 lg:shrink-0 lg:border-t-0 lg:border-l">
+          <div className="divide-y divide-contour border-t border-contour lg:w-95 lg:shrink-0 lg:border-t-0 lg:border-l">
             {(["female", "male"] as const).map((gender) => (
               <VoiceCard
                 key={gender}
