@@ -146,7 +146,7 @@ export const FrenchReader = () => {
         </nav>
         {/* Stacked above the editor; only the switch itself takes clicks, so
             the Recent tab beside it stays reachable. */}
-        <div className="pointer-events-none relative z-10 mx-1.5 mt-5 mb-2 md:mx-0">
+        <div className="pointer-events-none relative z-10 mx-1.5 mt-4 mb-2 md:mx-0">
           <LanguageSwitcher value={language} onChange={changeLanguage} />
         </div>
       </header>
