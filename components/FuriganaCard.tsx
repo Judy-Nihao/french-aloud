@@ -98,9 +98,12 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
     <section
       aria-labelledby="furigana-heading"
       aria-busy={loading || undefined}
-      className="p-4 lg:px-8 lg:py-6"
+      className="p-4 lg:px-8 lg:pt-7 lg:pb-6"
     >
-      <div className="flex items-center gap-2">
+      {/* From lg the heading row is 32 px tall like the Translate row beside
+          its 中／EN switch, so both cards open with the same space (measured
+          35 / 34.5 px from the divider to the heading). */}
+      <div className="flex items-center gap-2 lg:h-8">
         <h2
           id="furigana-heading"
           className="inline-flex items-center gap-1.5 text-meta text-muted"
@@ -115,7 +118,7 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
         </h2>
         {loading ? <HeadingSpinner label="Loading furigana" /> : null}
       </div>
-      <div className="mt-3" aria-live="polite">
+      <div className="mt-3 lg:mt-3.5" aria-live="polite">
         <FuriganaBody {...props} />
       </div>
     </section>
