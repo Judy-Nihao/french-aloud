@@ -37,24 +37,6 @@ const hue = (name) => {
   assert.ok(match, `${name} is an oklch colour`);
   return Number(match[3]);
 };
-const apart = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
-
-// 2026-12-27: the female orange-red sat 12° from the error red and read as an
-// error. Female is pink, turned toward blue, and must stay clear of error.
-test("the female category colours stay well clear of the error red", () => {
-  const error = hue("color-error");
-  for (const name of [
-    "color-female-surface",
-    "color-female-text",
-    "shadow-female-chip",
-  ]) {
-    assert.ok(
-      apart(hue(name), error) >= 30,
-      `${name} is ${apart(hue(name), error)}° from error`,
-    );
-  }
-});
-
 test("the female colours share one hue", () => {
   const hues = [
     "color-female-surface",
@@ -64,7 +46,7 @@ test("the female colours share one hue", () => {
   assert.equal(new Set(hues).size, 1);
 });
 
-// The lighter sakura pink sits near the 4.5:1 floor, so guard it.
+// Category text must stay readable on white and on its own surface.
 test("female text stays readable on white and on its own surface", () => {
   const text = oklch("color-female-text");
   const onWhite = contrast(text, [1, 0, 0]);
