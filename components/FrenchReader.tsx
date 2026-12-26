@@ -166,8 +166,10 @@ export const FrenchReader = () => {
           <div className="divide-y divide-contour lg:relative lg:min-w-0 lg:flex-1 lg:sheet lg:rounded-tr-none">
             {/* From lg the two inner blocks dissolve into one grid so Play sits
                 at the end of the Paste / Copy / Clear row. A grid column list
-                (fluid text column, Play-width column) has no built-in class. */}
-            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-4 lg:px-7 lg:pt-8 lg:pb-6">
+                (fluid text column, Play-width column) has no built-in class.
+                pb-7.25 (29 px) puts the divider below on the same line as the
+                right panel's divider under Male voices. */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-4 lg:px-7 lg:pt-8 lg:pb-7.25">
               <div className="p-4 lg:contents">
                 <RecentReadings
                   readings={readings}
