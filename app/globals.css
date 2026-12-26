@@ -14,16 +14,12 @@
   /* Geist is variable: body copy reads at 350, buttons and badges at 460. */
   --font-weight-book: 350;
   --font-weight-control: 460;
-  /* 13 px meta copy (headings of cards, notes), 15 px Play label, 11.5 px slider marks and count badge. */
+  /* 13 px meta copy (headings of cards, notes), 15 px Play label. Nothing is
+     set below 12 px (text-xs); slider marks and badges use it. */
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.45;
   --text-title: 0.9375rem;
   --text-title--line-height: 1.25;
-  --text-caption: 0.71875rem;
-  --text-caption--line-height: 1.2;
-  /* Small badges (あ, the Recent count): Master UI badge-sm, 10.5 px. */
-  --text-badge: 0.65625rem;
-  --text-badge--line-height: 1.2;
   /* Rounded Japanese face for furigana, as in children's readers. */
   --font-japanese:
     "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui,

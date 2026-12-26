@@ -84,7 +84,7 @@ export const SpeechSpeedControl = ({
       </div>
 
       <div
-        className="mt-1 flex justify-between text-caption text-muted tabular-nums"
+        className="mt-1 flex justify-between text-xs/3.5 text-muted tabular-nums"
         aria-hidden="true"
       >
         {marks.map((mark, index) => (

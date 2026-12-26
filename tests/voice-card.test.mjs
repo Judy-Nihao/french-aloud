@@ -40,3 +40,19 @@ test("the other card shows its placeholder without Selected or an outline", () =
     /aria-current|>Selected<|outline-male-line|class="sheet/,
   );
 });
+
+// 2026-12-27: an unchosen group's chip is text and outline only; the chosen
+// group's chip is filled.
+test("only the chosen group's chip is filled; the other keeps text and outline", () => {
+  const chip = (html) =>
+    html.match(/<[a-z]+[^>]*>[^<]*voices<\/[a-z]+>/)?.[0] ?? "";
+  const female = chip(render("female"));
+  assert.match(female, />Female voices</);
+  assert.match(female, /bg-female-surface/);
+  assert.match(female, /shadow-female-chip/);
+  const male = chip(render("male"));
+  assert.match(male, />Male voices</);
+  assert.doesNotMatch(male, /bg-male-surface/);
+  assert.match(male, /text-male-text/);
+  assert.match(male, /shadow-male-chip/);
+});

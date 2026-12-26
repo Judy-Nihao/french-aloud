@@ -56,7 +56,7 @@ export const RecentReadings = ({
           Recent
           <span
             aria-hidden="true"
-            className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-md bg-tray px-1.25 text-badge font-control text-body tabular-nums shadow-badge"
+            className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-md bg-tray px-1.25 text-xs/3.5 font-control text-body tabular-nums shadow-badge"
           >
             {readings.length}
           </span>

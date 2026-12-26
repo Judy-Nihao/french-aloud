@@ -71,7 +71,7 @@ const FuriganaBody = (props: FuriganaCardProps) => {
         segment.reading ? (
           <ruby key={index}>
             {segment.text}
-            <rt className="pb-0.5">{segment.reading}</rt>
+            <rt className="pb-0.5 text-xs/3.5">{segment.reading}</rt>
           </ruby>
         ) : (
           <Fragment key={index}>{segment.text}</Fragment>
@@ -97,7 +97,7 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
         >
           <span
             aria-hidden="true"
-            className="inline-flex h-4.5 min-w-5 items-center justify-center rounded-md bg-strong px-1.25 text-badge font-control text-white"
+            className="inline-flex h-4.5 min-w-5 items-center justify-center rounded-md bg-strong px-1.25 text-xs/3.5 font-control text-white"
           >
             あ
           </span>

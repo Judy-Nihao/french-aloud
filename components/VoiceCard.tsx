@@ -8,12 +8,14 @@ const groups = {
   female: {
     label: "Female voices",
     placeholder: "Choose a female voice",
-    chip: "bg-female-surface text-female-text shadow-female-chip",
+    chip: "text-female-text shadow-female-chip",
+    fill: "bg-female-surface",
   },
   male: {
     label: "Male voices",
     placeholder: "Choose a male voice",
-    chip: "bg-male-surface text-male-text shadow-male-chip",
+    chip: "text-male-text shadow-male-chip",
+    fill: "bg-male-surface",
   },
 } as const;
 
@@ -26,8 +28,8 @@ type VoiceCardProps = {
 
 /**
  * One voice category: a colored chip that labels a Base UI Select. It is a
- * flat section of the reading panel; the group holding the voice in use says
- * "Selected".
+ * flat section of the reading panel. The chip is text and outline only until
+ * the group holds the voice in use; then it fills, and the group says "Selected".
  */
 export const VoiceCard = ({
   gender,
@@ -60,7 +62,7 @@ export const VoiceCard = ({
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <Select.Label
-            className={`inline-flex h-6.5 items-center rounded-md px-2.25 text-xs font-control ${group.chip}`}
+            className={`inline-flex h-6.5 items-center rounded-md px-2.25 text-xs font-control ${group.chip} ${selected ? group.fill : ""}`}
           >
             {group.label}
           </Select.Label>
