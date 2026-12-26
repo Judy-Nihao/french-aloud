@@ -1,10 +1,10 @@
 /**
- * One full-width Master UI skeleton bar. A 12 px bar with 7 px above and
- * below fills 26 px, the height of one 16/26 line of translation or hint.
+ * One full-width Master UI skeleton bar as tall as the 16 px text it stands
+ * for. With 5 px above and below it fills 26 px, one 16/26 line.
  */
 export const SkeletonLines = () => (
-  <div aria-hidden="true" className="py-1.75">
-    <div className="skeleton h-3 w-full rounded-sm" />
+  <div aria-hidden="true" className="py-1.25">
+    <div className="skeleton h-4 w-full rounded-sm" />
   </div>
 );
 
