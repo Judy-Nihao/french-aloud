@@ -114,7 +114,7 @@ export const TranslationPreview = ({
     <section
       aria-labelledby="translation-heading"
       aria-busy={loading || undefined}
-      className={`p-4 ${className}`}
+      className={`px-3.5 py-5 ${className}`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">

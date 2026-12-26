@@ -174,7 +174,7 @@ export const FrenchReader = () => {
                 pb-7.25 (29 px) puts the divider below on the same line as the
                 right panel's divider under Male voices. */}
             <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-4 lg:px-7 lg:pt-8 lg:pb-7.25">
-              <div className="p-4 lg:contents">
+              <div className="px-3.5 pt-5 pb-4 lg:contents">
                 <RecentReadings
                   readings={readings}
                   storageError={storageError}
@@ -262,7 +262,7 @@ export const FrenchReader = () => {
                   </Button>
                 </div>
               </div>
-              <div className="px-4 pb-4 lg:contents">
+              <div className="px-3.5 pb-5 lg:contents">
                 {access.loaded && !access.allowed ? (
                   <p className="mb-2 text-meta text-muted lg:col-span-2 lg:mb-0">
                     Add an access token in Settings to read aloud and translate.

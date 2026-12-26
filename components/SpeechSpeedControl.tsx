@@ -40,7 +40,7 @@ export const SpeechSpeedControl = ({
   onChange,
 }: SpeechSpeedControlProps) => {
   return (
-    <div className="p-4">
+    <div className="px-3.5 py-5">
       <div className="flex items-baseline justify-between gap-4">
         <label
           className="text-sm font-medium text-strong"

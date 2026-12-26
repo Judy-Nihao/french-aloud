@@ -101,7 +101,7 @@ export const FuriganaCard = (props: FuriganaCardProps) => {
     <section
       aria-labelledby="furigana-heading"
       aria-busy={loading || undefined}
-      className="p-4 lg:px-7 lg:pt-7 lg:pb-8.5"
+      className="px-3.5 py-5 lg:px-7 lg:pt-7 lg:pb-8.5"
     >
       {/* From lg the heading row is 32 px tall like the Translate row beside
           its 中／EN switch, so both cards open with the same space (measured
