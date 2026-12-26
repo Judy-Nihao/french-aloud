@@ -66,9 +66,12 @@ const FuriganaBody = (props: FuriganaCardProps) => {
     // The readings fill the line's top half-leading but nothing fills the
     // bottom one, so -mb-3.5 trims it: measured ink gaps are then 16 px
     // above the heading and 16 px below the text (30 px without it).
+    // pt-3.5 (padding: a margin would collapse into the wrapper's mt-3)
+    // matches the Translate card: 27 px of ink gap from heading to
+    // text in both (13.5 px here without it).
     <p
       lang="ja"
-      className="furigana-text -mb-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
+      className="furigana-text -mb-3.5 pt-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
     >
       {state.translation.segments?.map((segment, index) =>
         segment.reading ? (
