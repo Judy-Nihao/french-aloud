@@ -63,9 +63,12 @@ const FuriganaBody = (props: FuriganaCardProps) => {
   return (
     // 20 px with a 2.3 line height (46 px). Design tracking is 0.02em;
     // tracking-wide (0.025em) is the nearest built-in.
+    // The readings fill the line's top half-leading but nothing fills the
+    // bottom one, so -mb-3.5 trims it: measured ink gaps are then 16 px
+    // above the heading and 16 px below the text (30 px without it).
     <p
       lang="ja"
-      className="furigana-text font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
+      className="furigana-text -mb-3.5 font-japanese text-xl/11.5 font-book tracking-wide wrap-break-word whitespace-pre-wrap text-strong"
     >
       {state.translation.segments?.map((segment, index) =>
         segment.reading ? (
