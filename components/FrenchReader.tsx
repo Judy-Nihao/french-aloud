@@ -168,7 +168,9 @@ export const FrenchReader = () => {
                 left under the editor, Copy and Clear on the right (Paste is
                 phone-only). A grid column list (Play-width column, fluid
                 column) has no built-in class. Tab order stays editor, Copy,
-                Clear, Play, the phone order.
+                Clear, Play, the phone order. Play is 144 px (w-36): room for
+                its widest label, Playing… (126.5 px measured), so the button
+                never changes width.
                 pb-7.25 (29 px) puts the divider below on the same line as the
                 right panel's divider under Male voices. */}
             <div className="lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-4 lg:px-7 lg:pt-8 lg:pb-7.25">
@@ -267,7 +269,7 @@ export const FrenchReader = () => {
                   </p>
                 ) : null}
 
-                <div className="lg:col-start-1 lg:row-start-2 lg:w-44">
+                <div className="lg:col-start-1 lg:row-start-2 lg:w-36">
                   <PlayAudioButton
                     key={`${language}:${selectedVoiceId}:${editorContentKey}:${access.revision}:${access.open}`}
                     language={language}
